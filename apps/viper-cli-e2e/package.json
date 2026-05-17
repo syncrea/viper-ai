@@ -1,0 +1,26 @@
+{
+  "name": "@viper-cli/viper-cli-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@viper-cli/viper-cli"
+    ],
+    "targets": {
+      "e2e": {
+        "executor": "@nx/jest:jest",
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
+        "options": {
+          "jestConfig": "apps/viper-cli-e2e/jest.config.cts",
+          "passWithNoTests": true
+        },
+        "dependsOn": [
+          "@viper-cli/viper-cli:build",
+          "@viper-cli/viper-cli:serve"
+        ]
+      }
+    }
+  }
+}
