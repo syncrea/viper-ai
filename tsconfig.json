@@ -4,10 +4,22 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/viper-cli-e2e"
+      "path": "./apps/viper-cli"
     },
     {
-      "path": "./apps/viper-cli"
+      "path": "./libs/schema"
+    },
+    {
+      "path": "./libs/core"
+    },
+    {
+      "path": "./libs/templates"
+    },
+    {
+      "path": "./apps/viper-mcp"
+    },
+    {
+      "path": "./libs/tui"
     }
   ]
 }

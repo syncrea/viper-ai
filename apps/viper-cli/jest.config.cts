@@ -1,4 +1,3 @@
-/* eslint-disable */
 const { readFileSync } = require('fs');
 
 // Reading the SWC compilation config for the spec files
@@ -10,7 +9,7 @@ const swcJestConfig = JSON.parse(
 swcJestConfig.swcrc = false;
 
 module.exports = {
-  displayName: '@viper-cli/viper-cli',
+  displayName: '@viper-ai/viper-cli',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
   transform: {

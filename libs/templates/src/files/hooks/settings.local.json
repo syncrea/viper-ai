@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test \"${CLAUDE_TOOL_INPUT_file_path#*.viper/}\" != \"$CLAUDE_TOOL_INPUT_file_path\" && npx -y @viper-ai/cli validate \"$CLAUDE_TOOL_INPUT_file_path\" 2>&1 | grep -E '^(ERROR|WARN)' || true"
+          }
+        ]
+      }
+    ]
+  }
+}

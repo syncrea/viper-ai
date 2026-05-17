@@ -1,5 +1,5 @@
 {
-  "name": "@viper-cli/viper-cli",
+  "name": "@viper-ai/viper-cli",
   "version": "0.0.1",
   "private": true,
   "nx": {
@@ -83,15 +83,15 @@
           "build"
         ],
         "options": {
-          "buildTarget": "@viper-cli/viper-cli:build",
+          "buildTarget": "@viper-ai/viper-cli:build",
           "runBuildTargetDependencies": false
         },
         "configurations": {
           "development": {
-            "buildTarget": "@viper-cli/viper-cli:build:development"
+            "buildTarget": "@viper-ai/viper-cli:build:development"
           },
           "production": {
-            "buildTarget": "@viper-cli/viper-cli:build:production"
+            "buildTarget": "@viper-ai/viper-cli:build:production"
           }
         }
       },
@@ -102,5 +102,12 @@
       }
     }
   },
-  "dependencies": {}
+  "dependencies": {
+    "@viper-ai/core": "*",
+    "@viper-ai/schema": "*",
+    "@viper-ai/templates": "*",
+    "@viper-ai/tui": "*",
+    "commander": "^14.0.2",
+    "tslib": "^2.3.0"
+  }
 }

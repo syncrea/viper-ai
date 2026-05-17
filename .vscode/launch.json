@@ -4,9 +4,9 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "Debug @viper-cli/viper-cli with Nx",
+      "name": "Debug @viper-ai/viper-cli with Nx",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["nx", "serve", "@viper-cli/viper-cli"],
+      "runtimeArgs": ["nx", "serve", "@viper-ai/viper-cli"],
       "env": {
         "NODE_OPTIONS": "--inspect=9229"
       },
@@ -16,6 +16,24 @@
       "sourceMaps": true,
       "outFiles": [
         "${workspaceFolder}/apps/viper-cli/dist/**/*.(m|c|)js",
+        "!**/node_modules/**"
+      ]
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug @viper-ai/viper-mcp with Nx",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["nx", "serve", "@viper-ai/viper-mcp"],
+      "env": {
+        "NODE_OPTIONS": "--inspect=9230"
+      },
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "sourceMaps": true,
+      "outFiles": [
+        "${workspaceFolder}/apps/viper-mcp/dist/**/*.(m|c|)js",
         "!**/node_modules/**"
       ]
     }
