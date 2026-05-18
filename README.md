@@ -1,8 +1,27 @@
+```text
+
+   @@@  @@@  @@@  @@@@@@@   @@@@@@@@  @@@@@@@
+   @@@  @@@  @@@  @@@@@@@@  @@@@@@@@  @@@@@@@@
+   @@!  @@@  @@!  @@!  @@@  @@!       @@!  @@@
+   !@!  @!@  !@!  !@!  @!@  !@!       !@!  @!@
+   @!@  !@!  !!@  @!@@!@!   @!!!:!    @!@!!@!
+   !@!  !!!  !!!  !!@!!!    !!!!!:    !!@!@!
+   :!:  !!:  !!:  !!:       !!:       !!: :!!
+    ::!!:!   :!:  :!:       :!:       :!:  !:!
+     ::::     ::   ::        :: ::::  ::   :::
+      :      :     :        : :: ::    :   : :
+                                          ____
+     ____________________________________/ O  \__
+    <_/_\_/_\_/_\_/_\_/_\_/_\_/_\_/_\_/_______/
+```
+
 # VIPER
 
 > A phased development workflow for Claude Code that combats context rot.
 
 VIPER structures complex work across five canonical phases — **V**ision, **I**nvestigate, **P**lan, **E**xecute, **R**eview — and keeps each phase's reasoning in a single addressable artifact under `.viper/NNN-<slug>/`. The whole workflow ships as a CLI + MCP server + Claude Code skills, with deterministic validation so structural drift gets caught immediately.
+
+A core principle is **maximizing ownership**. The human stays the author at every phase: the agent does legwork (subagent fan-out, codebase reads, plan validation, parallel execution) but the human owns every decision branch. The guided **Review** walkthrough at the end is what closes that loop — it forces the creator to re-internalize what actually shipped before they ship it, and turns the resulting docs into a paced narrative that human PR reviewers can follow instead of doing grep-the-diff archaeology. Without that step, both creator and reviewer lose the thread.
 
 ```
 .claude/
@@ -32,27 +51,42 @@ VIPER structures complex work across five canonical phases — **V**ision, **I**
 
 ## Status
 
-Pre-release. Local install via `npm link` only — `@viper-ai/cli` is not on the npm registry yet. The CLI, MCP server, all 11 MCP tools, all five phase skills, both subagents, and the four TUI wizards are functional. See [Project status](#project-status) for what's still TODO.
+Early pre-release on npm (`@viper-ai/cli`). The CLI, MCP server, all 11 MCP tools, all five phase skills, both subagents, and the four TUI wizards are functional. See [Project status](#project-status) for what's still TODO.
 
 ---
 
-## Install (local dev)
+## Install
 
 ```bash
-git clone <this-repo> viper-cli && cd viper-cli
-npm install
-npm run package
-cd dist/publish && npm link
+npm i -g @viper-ai/cli
+viper init
 ```
 
-After `npm link`, two bins are on your `PATH`:
+This puts two bins on your `PATH`:
 
 | Bin         | Purpose                                                                      |
 | ----------- | ---------------------------------------------------------------------------- |
 | `viper`     | The CLI: `init`, `new`, `list`, `status`, `validate`, `migrate`, `uninstall` |
 | `viper-mcp` | The MCP stdio server. Claude Code spawns this via `.mcp.json`                |
 
-To refresh after code changes: `npm run package` in the repo root. The linked bins point at `dist/publish/dist/` so re-running `package` is enough.
+**On `npx`**: the package has two bins (`viper`, `viper-mcp`), and npx can't auto-resolve which one to run when the unscoped package name (`cli`) doesn't match either. So `npx @viper-ai/cli viper init` fails with `could not determine executable to run`. Use:
+
+```bash
+npx -y -p @viper-ai/cli viper init
+```
+
+The `-p` (= `--package`) is the workaround. That said, **global install is the recommended path** — the MCP integration writes `command: "viper-mcp"` into `.mcp.json`, which assumes `viper-mcp` is on `PATH`. A one-off `npx` install won't satisfy that.
+
+### Local dev (hacking on VIPER itself)
+
+```bash
+git clone https://github.com/syncrea/viper-ai.git && cd viper-ai
+npm install
+npm run package
+cd dist/publish && npm link
+```
+
+`npm run package` rebuilds the publishable bundle at `dist/publish/`; `npm link` puts the linked bins on your PATH. Subsequent `npm run package` runs refresh the linked bins in place.
 
 ---
 
