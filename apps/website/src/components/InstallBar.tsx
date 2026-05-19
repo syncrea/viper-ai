@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { theme } from '../lib/theme';
 
 interface Props {
@@ -8,6 +11,33 @@ interface Props {
 
 export function InstallBar({ command, size = 'sm', maxWidth = 540 }: Props) {
   const isLg = size === 'lg';
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.clipboard?.writeText
+      ) {
+        await navigator.clipboard.writeText(command);
+      } else {
+        // Fallback for older browsers / non-secure contexts.
+        const ta = document.createElement('textarea');
+        ta.value = command;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard write failed (e.g., permission denied) — leave state alone.
+    }
+  };
+
   return (
     <div
       style={{
@@ -34,7 +64,10 @@ export function InstallBar({ command, size = 'sm', maxWidth = 540 }: Props) {
       >
         {command}
       </span>
-      <span
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-label={copied ? 'Copied to clipboard' : 'Copy install command'}
         style={{
           color: theme.bg,
           background: theme.yellow,
@@ -43,10 +76,13 @@ export function InstallBar({ command, size = 'sm', maxWidth = 540 }: Props) {
           letterSpacing: '0.1em',
           borderRadius: 2,
           fontWeight: 700,
+          border: 'none',
+          cursor: 'pointer',
+          fontFamily: 'inherit',
         }}
       >
-        COPY
-      </span>
+        {copied ? 'COPIED' : 'COPY'}
+      </button>
     </div>
   );
 }
