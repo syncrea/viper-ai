@@ -3,6 +3,7 @@ import { VIPER_MCP_VERSION } from './version';
 import { registerAdvancePhase } from './tools/advance-phase';
 import { registerCreateIdea } from './tools/create-idea';
 import { registerDetectSpecTools } from './tools/detect-spec-tools';
+import { registerEnsurePhase } from './tools/ensure-phase';
 import { registerGetPhase } from './tools/get-phase';
 import { registerListIdeas } from './tools/list-ideas';
 import { registerMergeExecution } from './tools/merge-execution';
@@ -24,6 +25,7 @@ export function createServer(): McpServer {
   registerCreateIdea(server);
   registerSetStatus(server);
   registerAdvancePhase(server);
+  registerEnsurePhase(server);
   registerSearchTasks(server);
   registerRecordEvent(server);
   registerMergeExecution(server);
