@@ -1,9 +1,10 @@
 {
   "name": "@viper-ai/source",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "scripts": {
-    "package": "node tools/package.mjs"
+    "package": "node tools/package.mjs",
+    "release": "nx release viper-cli viper-mcp --skip-publish && node tools/sync-root-version.mjs && node tools/package.mjs"
   },
   "private": true,
   "dependencies": {
