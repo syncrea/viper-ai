@@ -15,7 +15,7 @@ You are running the **Execute** phase of VIPER. The plan is locked. Your job is 
 
 1. **Probe MCP**: call `mcp__viper__ping`. MCP is mandatory for this phase — the event log + merge protocol assumes it. If MCP is unavailable, tell the user and stop.
 2. **Locate the idea** — slug from invocation, or `mcp__viper__list_ideas` + `AskUserQuestion`.
-3. **Read the upstream.** Call `mcp__viper__get_phase` for `vision`, `investigation`, and `plan`. **Refuse to run if any has `status != complete`** — name which one.
+3. **Read the upstream.** Call `mcp__viper__get_phase` for `investigation` and `plan`. **Refuse to run if either has `status != complete`** — name which one. If `vision.md` exists and is complete, include it when briefing executors; Vision is optional.
 4. If `execution.md` does not exist, call `mcp__viper__advance_phase` with `from: plan, to: execution`. Otherwise continue against the existing draft.
 
 ---
@@ -64,7 +64,7 @@ The prompt to each executor must contain:
 - **Agent slot number** (`agent:N`)
 - **Idea slug / dirName** (e.g. `001-add-streaming`)
 - **Filtered task list** — just the tasks for this slot, with their `depends:` annotations intact. Don't paste the whole plan.md.
-- **Paths to upstream docs** — vision.md, investigation.md, plan.md (so the executor can read them via Read when context demands)
+- **Paths to upstream docs** — investigation.md and plan.md (plus vision.md if it exists) so the executor can read them via Read when context demands
 - **Reminder to record events** — every task_start, every task_done with a 1-line summary, every deviation with rationale
 
 Each executor runs autonomously, doing real implementation work and recording events via `mcp__viper__record_event`.
@@ -151,7 +151,7 @@ If a deferred task should not be in this idea at all, ask the user whether to ma
 - **Spawn executors in parallel** — single Agent message with all slots. Sequential is only acceptable if the plan has a single slot or the user picked sequential mode.
 - **Merge after every return.** Don't batch merges to the end; the user wants live progress in execution.md.
 - **Surface deviations immediately.** They're the most valuable signal in the phase.
-- **Refuse to run if any upstream is not `complete`.**
+- **Refuse to run if investigation or plan is not `complete`.** Vision is optional.
 - **No silent re-plans.** If a deviation implies the plan was wrong, ask the user whether to revise plan.md or accept the deviation as a one-off.
 - **Pause between chunks.** After each executor return, after each Feature, before each new wave. The user agreeing to one step is not consent for the next.
 - **Encourage spikes.** When briefing each executor, remind them they may build a tiny throwaway spike under `.viper/<idea>/spikes/T<id>/` to validate a risky seam before committing real changes. Spikes are gitignored and cheap; surprises mid-Feature are not.

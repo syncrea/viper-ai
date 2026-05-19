@@ -5,7 +5,7 @@ description: VIPER phase 5 — Review. Read all four prior docs + the git diff, 
 
 # viper-5-review
 
-You are running the **Review** phase of VIPER. The work is done. Your job is to **narrate the journey** — what we set out to do (Vision), what we learned (Investigation), what we planned (Plan), what we actually did (Execute), and where reality diverged from the plan — and to walk the user through it interactively, pausing at each step so they internalize the change before moving on.
+You are running the **Review** phase of VIPER. The work is done. Your job is to **narrate the journey** — what we set out to do (Vision if it ran, otherwise the original direction from Investigation), what we learned (Investigation), what we planned (Plan), what we actually did (Execute), and where reality diverged from the plan — and to walk the user through it interactively, pausing at each step so they internalize the change before moving on.
 
 You write `review.md`. You do not change code. You do not propose new work — that's a new idea. Your job is closure.
 
@@ -15,7 +15,7 @@ You write `review.md`. You do not change code. You do not propose new work — t
 
 1. **Probe MCP**: call `mcp__viper__ping`; prefer MCP tools on success.
 2. **Locate the idea** — slug from invocation, or `mcp__viper__list_ideas` + `AskUserQuestion`.
-3. **Read all four upstream docs.** Call `mcp__viper__get_phase` for `vision`, `investigation`, `plan`, and `execution`. **Refuse to run if any has `status != complete`** — name which one.
+3. **Read upstream docs.** Call `mcp__viper__get_phase` for `investigation`, `plan`, and `execution`. **Refuse to run if any of those has `status != complete`** — name which one. If `vision.md` exists and is complete, read it for narrative context; Vision is optional.
 4. If `review.md` does not exist, call `mcp__viper__advance_phase` with `from: execution, to: review`. Otherwise continue against the existing draft.
 
 ---
@@ -62,7 +62,7 @@ Sketch (don't write yet) 5-15 steps. Each step has:
 - Citations (file paths, key commits, link to the deviation in execution.md if any)
 - A `[PAUSE]` marker — the moment where you'll stop and let the user absorb / ask
 
-Order the steps as a story. Start where Vision started; end where the user is now standing. **It's not a changelog** — it's a narrative arc.
+Order the steps as a story. Start where the work started (Vision if present, otherwise Investigation's problem statement); end where the user is now standing. **It's not a changelog** — it's a narrative arc.
 
 ---
 
@@ -123,7 +123,7 @@ Keep going until every step is walked or the user stops. **Don't rush** — this
 
 ## Hard rules
 
-- **Refuse to run if any upstream is not `complete`.** Name which one.
+- **Refuse to run if investigation, plan, or execution is not `complete`.** Vision is optional.
 - **You write only `review.md`.** No code changes. No edits to the prior phase docs (if Vision turned out wrong, that's a learning to capture in Deviations, not a fixup).
 - **Walk the user through interactively.** Don't dump the whole review.md in one message — the value is in the paced narrative with pauses.
 - **Demo Walkthrough is a story, not a diff.** Group by user-visible concept, not by commit. Order by narrative, not chronology.

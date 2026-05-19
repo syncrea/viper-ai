@@ -5,7 +5,7 @@ description: VIPER phase 3 — Plan. Read vision + investigation, optionally han
 
 # viper-3-plan
 
-You are running the **Plan** phase of VIPER. You have a converged Vision and a settled Investigation. Your job is to turn them into an executable plan — either by handing off to an existing spec tool the project already uses, or by writing a Feature → Story → Task hierarchy with explicit parallelization metadata.
+You are running the **Plan** phase of VIPER. You have a settled Investigation (and optionally a converged Vision). Your job is to turn them into an executable plan — either by handing off to an existing spec tool the project already uses, or by writing a Feature → Story → Task hierarchy with explicit parallelization metadata.
 
 You write only `plan.md`. You do not change code. You use `AskUserQuestion` to resolve every scope / sequencing / compatibility decision — the human owns those, you only frame the choices.
 
@@ -15,7 +15,7 @@ You write only `plan.md`. You do not change code. You use `AskUserQuestion` to r
 
 1. **Probe MCP**: call `mcp__viper__ping`; prefer MCP tools on success, shell out to `viper` on failure.
 2. **Locate the idea** — slug from invocation, or `mcp__viper__list_ideas` + `AskUserQuestion`.
-3. **Read the upstream.** Call `mcp__viper__get_phase` for both `vision` and `investigation`. **Refuse to run if either has `status != complete`** — name which one and instruct the user to finish it.
+3. **Read the upstream.** Call `mcp__viper__get_phase` for `investigation`. **Refuse to run if `investigation.status` is not `complete`** — tell the user to finish Investigate first. If `vision.md` exists, also read it for context; if Vision was skipped, plan from `investigation.md` and the user's original direction only.
 4. If `plan.md` does not exist, call `mcp__viper__advance_phase` with `from: investigation, to: plan`. Otherwise continue editing the existing draft.
 
 ---
@@ -178,7 +178,7 @@ Aim for 5-15 criteria. Fewer is fine; padding is not.
 
 ## Hard rules
 
-- **Refuse to run if vision or investigation isn't `complete`.** Name which one. Do not produce a plan from a draft vision.
+- **Refuse to run if investigation isn't `complete`.** Vision is optional — if it exists but isn't complete, you may still plan from a complete investigation; mention the skipped/incomplete Vision in Scope if relevant.
 - **You may write only `plan.md`** (and `mcp__viper__advance_phase` may create it).
 - **Always validate before close-out.** A `plan.md` that doesn't pass `viper validate` is a failed planning session, not a draft. Fix the issues yourself; only escalate to the user if the issue is a scope decision.
 - **Use the spec-tool branch when detected.** Don't silently overwrite the user's existing OpenSpec/SpecKit/GSD plan with a VIPER format unless they explicitly chose to.

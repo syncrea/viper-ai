@@ -5,9 +5,11 @@ description: VIPER — phased development workflow. Discovery entry point listin
 
 VIPER is a five-phase development workflow: Vision → Investigate → Plan → Execute → Review.
 
+**Vision is optional.** For clear-cut work you can start directly at Investigate — the Investigate skill will confirm before skipping ideation. Investigate, Plan, Execute, and Review are required.
+
 Use one of the phase skills:
 
-- `/viper-1-vision` — brainstorm with subagents, converge on a direction
+- `/viper-1-vision` — *(optional)* brainstorm with subagents, converge on a direction
 - `/viper-2-investigate` — truth-find the codebase and external dependencies
 - `/viper-3-plan` — produce hierarchical plan with parallel-execution metadata
 - `/viper-4-execute` — implement, optionally fanning tasks out to parallel subagents

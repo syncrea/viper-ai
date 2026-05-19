@@ -1,4 +1,9 @@
-import { createIdea } from '@viper-ai/core';
+import {
+  assertRequiredPhases,
+  createIdea,
+  REQUIRED_PHASES,
+  upstreamYamlForScaffold,
+} from '@viper-ai/core';
 import { PHASES, type Phase } from '@viper-ai/schema';
 import { TEMPLATES, loadTemplate } from '@viper-ai/templates';
 import { exec } from 'node:child_process';
@@ -29,7 +34,9 @@ export const registerCreateIdea: ToolRegistration = (server) => {
         phases: z
           .array(z.enum(PHASES))
           .optional()
-          .describe('subset of phases to scaffold (default: all five)'),
+          .describe(
+            'subset of phases to scaffold (default: investigation, plan, execution, review; vision is optional)',
+          ),
         author: z
           .string()
           .optional()
@@ -40,7 +47,10 @@ export const registerCreateIdea: ToolRegistration = (server) => {
     },
     async ({ slug, phases, author }) => {
       const cwd = process.cwd();
-      const selectedPhases: Phase[] = phases?.length ? phases : [...PHASES];
+      const selectedPhases: Phase[] = phases?.length
+        ? phases
+        : [...REQUIRED_PHASES];
+      assertRequiredPhases(selectedPhases);
       const resolvedAuthor =
         author ?? (await gitUserEmail(cwd)) ?? 'unknown@example.com';
       const now = new Date().toISOString();
@@ -56,6 +66,7 @@ export const registerCreateIdea: ToolRegistration = (server) => {
               created: now,
               updated: now,
               author: resolvedAuthor,
+              upstream: upstreamYamlForScaffold(dirName, phase, selectedPhases),
             });
           }
           return map;

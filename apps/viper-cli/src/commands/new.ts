@@ -1,4 +1,10 @@
-import { createIdea, type IdeaFileContext } from '@viper-ai/core';
+import {
+  assertRequiredPhases,
+  createIdea,
+  REQUIRED_PHASES,
+  upstreamYamlForScaffold,
+  type IdeaFileContext,
+} from '@viper-ai/core';
 import { PHASES, type Phase } from '@viper-ai/schema';
 import { TEMPLATES, loadTemplate } from '@viper-ai/templates';
 import { exec } from 'node:child_process';
@@ -24,7 +30,7 @@ async function gitUserEmail(cwd: string): Promise<string | undefined> {
 }
 
 function parsePhasesFlag(raw: string | undefined): Phase[] {
-  if (!raw) return [...PHASES];
+  if (!raw) return [...REQUIRED_PHASES];
   const requested = raw
     .split(',')
     .map((p) => p.trim())
@@ -34,7 +40,15 @@ function parsePhasesFlag(raw: string | undefined): Phase[] {
     if (PHASES.includes(p as Phase)) valid.push(p as Phase);
     else throw new Error(`Unknown phase "${p}"`);
   }
+  assertRequiredPhases(valid);
   return valid;
+}
+
+function nextPhaseHint(phases: Phase[]): string {
+  if (phases.includes('vision')) {
+    return '/viper-1-vision';
+  }
+  return '/viper-2-investigate';
 }
 
 export const newCommand: CommandSpec = {
@@ -45,7 +59,7 @@ export const newCommand: CommandSpec = {
       .option('--non-interactive', 'skip the wizard and use defaults')
       .option(
         '--phases <list>',
-        `comma-separated phases to scaffold (default: all of ${PHASES.join(',')})`,
+        `comma-separated phases to scaffold (default: ${REQUIRED_PHASES.join(',')}; vision is optional)`,
       )
       .option(
         '--author <email>',
@@ -102,6 +116,7 @@ export const newCommand: CommandSpec = {
             created: now,
             updated: now,
             author,
+            upstream: upstreamYamlForScaffold(fileCtx.dirName, phase, phases),
           });
         }
         return map;
@@ -113,7 +128,7 @@ export const newCommand: CommandSpec = {
       ctx.stdout.write(`  + ${file}\n`);
     }
     ctx.stdout.write(
-      `\nNext: /viper-1-vision  (or)  viper validate ${result.path}\n`,
+      `\nNext: ${nextPhaseHint(phases)}  (or)  viper validate ${result.path}\n`,
     );
     return 0;
   },

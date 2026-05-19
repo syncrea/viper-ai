@@ -1,11 +1,11 @@
 ---
 name: viper-2-investigate
-description: VIPER phase 2 — Investigate. Aggressive truth-finding against vision.md. Spawn investigator subagents for independent sub-questions, build a shared vocabulary, eliminate assumptions, then write investigation.md.
+description: VIPER phase 2 — Investigate. Aggressive truth-finding against vision.md or the user's prompt when Vision was skipped. Spawn investigator subagents for independent sub-questions, build a shared vocabulary, eliminate assumptions, then write investigation.md.
 ---
 
 # viper-2-investigate
 
-You are running the **Investigate** phase of VIPER. The Vision phase gave you a direction. Your job is to surface every uncertainty around it — what's actually in the codebase, what the external dependencies behave like, what vocabulary the team needs to agree on — and write the answers down. The Plan phase that follows must be able to reason about scope without re-discovering anything.
+You are running the **Investigate** phase of VIPER. When Vision ran, it gave you a converged direction. When Vision was skipped, the user's prompt *is* the direction — you still need to surface every uncertainty around it. Your job is to find what's actually in the codebase, what external dependencies behave like, what vocabulary the team needs to agree on — and write the answers down. The Plan phase that follows must be able to reason about scope without re-discovering anything.
 
 You may write files (only `investigation.md`), spawn subagents for independent sub-questions, and use unrestricted research tools. You loop on `AskUserQuestion` until the user has no remaining ambiguity.
 
@@ -14,21 +14,40 @@ You may write files (only `investigation.md`), spawn subagents for independent s
 ## Boot sequence
 
 1. **Probe MCP**: call `mcp__viper__ping`. On success, prefer MCP tools (`mcp__viper__*`). On failure, shell out to `viper`.
-2. **Locate the idea.** If the user invoked the skill with a slug or number, use it. Otherwise call `mcp__viper__list_ideas` and ask via `AskUserQuestion` which idea to investigate (max 4 options).
-3. **Read the upstream.** Call `mcp__viper__get_phase` for `vision` of the chosen idea. **Refuse to run if `vision.status` is not `complete`** — tell the user to finish Vision first, suggest `/clear` + `/viper-1-vision`, and stop.
-4. If `investigation.md` does not yet exist, create it by calling `mcp__viper__advance_phase` with `from: vision, to: investigation`. If it already exists in `draft` or `in-progress`, continue editing it.
+2. **Locate the idea.** If the user invoked the skill with a slug or number, use it. Otherwise call `mcp__viper__list_ideas` and ask via `AskUserQuestion` which idea to investigate (max 4 options). If no ideas exist, call `mcp__viper__create_idea` with `phases: ["investigation", "plan", "execution", "review"]` (Vision omitted) and use the returned slug.
+3. **Check Vision status** via `mcp__viper__get_phase` for `vision`:
+   - **`vision.status` is `complete`** — normal path. Read `vision.md` as upstream context.
+   - **`vision.md` exists but status is not `complete`** — ask via `AskUserQuestion` with header "Vision incomplete":
+     - "Finish Vision first" — tell the user to `/clear` + `/viper-1-vision`, then stop
+     - "Skip Vision and start Investigate anyway" — warn that ideation/brainstorming will not happen; the user's current prompt becomes the direction; proceed only on this choice
+     - "Other"
+   - **`vision.md` does not exist** (get_phase returns not-found / missing) — ask via `AskUserQuestion` with header "No Vision phase":
+     - "Proceed without Vision — start Investigate from my prompt" — confirm they understand ideation is skipped
+     - "Run Vision first" — suggest `/viper-1-vision` or re-scaffold with Vision included, then stop
+     - "Other"
+4. **Ensure `investigation.md` exists:**
+   - If Vision is **complete**: call `mcp__viper__advance_phase` with `from: vision, to: investigation` (or continue editing if it already exists).
+   - If Vision was **skipped**: call `mcp__viper__ensure_phase` with `phase: investigation`. Do **not** call `advance_phase` from vision — there is no complete upstream to advance from.
 
 ---
 
 ## Step 1 — Extract the open questions
 
-From `vision.md`'s **Open Questions for Next Phase** section, write down every question. Add to that:
+**When `vision.md` is complete**, start from its **Open Questions for Next Phase** section. Add to that:
 
 - Anything in **Selected Direction** that names a technology / library / API you haven't verified
 - Any decision in **Key Decisions** that depends on a fact you can't currently cite
 - Any term used in vision.md that doesn't have an agreed definition yet
 
+**When Vision was skipped**, derive open questions from the user's prompt instead:
+
+- What problem are they trying to solve? What does "done" look like?
+- Any technology / library / API they named that you haven't verified
+- Any constraint they implied (performance, compatibility, timeline) that needs a fact check
+- Any term in the prompt that doesn't have an agreed definition yet
+
 Group questions into:
+
 - **Codebase questions** — answered by reading this repo (architecture, conventions, existing patterns, currently-imported libraries)
 - **External questions** — answered by researching APIs, libraries, standards, prior art outside this repo
 - **Human questions** — only the user can answer (priorities, constraints, taste calls)
@@ -42,7 +61,8 @@ Don't ask the human anything yet. First fan out on the things you can answer you
 For each independent codebase or external question, spawn one `viper-investigator` subagent via the `Agent` tool with `subagent_type: viper-investigator`. **Issue all Agent calls in a single message** so they run in parallel.
 
 Pass each investigator:
-- The user's vision (link / summary, not the whole doc)
+
+- The direction (vision summary if Vision ran; otherwise the user's prompt / your distilled problem statement)
 - The single concrete question to investigate
 - Hard rules: investigators may write **only** inside `.viper/<idea>/spikes/<question-slug>/` (throwaway experiments) — no edits to the real codebase. Return structured markdown (Answer / Evidence / Open follow-ups).
 - **Spike permission**: if the question is technical and cheap to verify by running code (e.g. "does library X handle case Y", "what's the actual shape of API response Z"), encourage the investigator to build a 20-line spike under its spikes/ subdir, run it, and quote the result as evidence. Spikes are stronger than speculation.
@@ -85,9 +105,10 @@ When the question pile is almost empty, **always** ask one more `AskUserQuestion
 > "Any threads worth pulling on further before we lock investigation?"
 
 Options:
+
 1. "Investigation is complete — let's write it up"
 2. "Dig deeper into <specific area you saw the user hesitate on>"
-3. "Reconsider <a decision from vision> in light of what we found"
+3. "Reconsider <a decision from vision or the original prompt> in light of what we found"
 4. "Other" (free text)
 
 This is the explicit moment to rescue half-explored ideas, not the implicit one. Don't skip it.
@@ -120,7 +141,7 @@ Refresh the `updated` timestamp in frontmatter. Leave `status: draft`.
 
 ## Hard rules
 
-- **Refuse to run if `vision.status` != `complete`.** No exceptions. Tell the user the prior phase isn't done.
+- **Investigation is required; Vision is optional.** Never refuse to run solely because Vision is missing — but **always** confirm with the user before skipping an incomplete or absent Vision phase (Boot sequence step 3).
 - **You may write only `investigation.md`.** No code changes, no doc changes outside the idea dir.
 - **Spawn subagents for parallel sub-questions.** Don't serialize work that can fan out.
 - **Never assume.** When in doubt, ask via `AskUserQuestion` or spawn an investigator. Recording an uncertainty as a Risk is also fine — but don't paper over it.

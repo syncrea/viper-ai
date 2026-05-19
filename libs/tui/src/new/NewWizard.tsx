@@ -1,5 +1,8 @@
 import {
+  assertRequiredPhases,
   createIdea,
+  REQUIRED_PHASES,
+  upstreamYamlForScaffold,
   type CreateIdeaResult,
   type IdeaFileContext,
 } from '@viper-ai/core';
@@ -32,7 +35,10 @@ type Step =
   | 'summary'
   | 'cancelled';
 
-const PHASE_OPTIONS = PHASES.map((p) => ({ label: p, value: p }));
+const PHASE_OPTIONS = PHASES.map((p) => ({
+  label: p === 'vision' ? `${p} (optional)` : p,
+  value: p,
+}));
 
 interface NewWizardProps {
   ctx: TuiContext;
@@ -53,9 +59,10 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
   const initialSlug = (ctx.args[0] as string | undefined) ?? '';
   const [step, setStep] = useState<Step>('slug');
   const [slug, setSlug] = useState(initialSlug);
-  const [phases, setPhases] = useState<Phase[]>([...PHASES]);
+  const [phases, setPhases] = useState<Phase[]>([...REQUIRED_PHASES]);
   const [author, setAuthor] = useState('');
   const [result, setResult] = useState<CreateIdeaResult | null>(null);
+  const [phaseError, setPhaseError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -86,6 +93,7 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
             created: now,
             updated: now,
             author,
+            upstream: upstreamYamlForScaffold(dirName, phase, phases),
           });
         }
         return map;
@@ -136,15 +144,26 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
         <Banner compact />
         <Text style={{ fontWeight: 'bold' }}>Phases to scaffold</Text>
-        <Text style={{ color: 'gray' }}>space toggles · enter confirms</Text>
+        <Text style={{ color: 'gray' }}>
+          Investigate → Plan → Execute → Review are required. Vision is optional
+          — space toggles · enter confirms
+        </Text>
         <MultiSelect
           options={PHASE_OPTIONS}
-          defaultValue={[...PHASES]}
+          defaultValue={[...REQUIRED_PHASES]}
           onSubmit={(picked: string[]) => {
+            try {
+              assertRequiredPhases(picked as Phase[]);
+            } catch (e) {
+              setPhaseError(e instanceof Error ? e.message : String(e));
+              return;
+            }
+            setPhaseError(null);
             setPhases(picked as Phase[]);
             setStep('author');
           }}
         />
+        {phaseError ? <Text style={{ color: 'red' }}>{phaseError}</Text> : null}
       </Box>
     );
   }
@@ -244,7 +263,9 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
         ))}
       </Box>
       <Text style={{ color: 'gray' }}>
-        Next: /viper-1-vision in Claude Code
+        Next:{' '}
+        {phases.includes('vision') ? '/viper-1-vision' : '/viper-2-investigate'}{' '}
+        in Claude Code
       </Text>
       <Box>
         <Text>Done. Press any key. </Text>
