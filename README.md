@@ -19,7 +19,7 @@
 
 > A phased development workflow for Claude Code that combats context rot.
 
-VIPER structures complex work across five canonical phases — **V**ision, **I**nvestigate, **P**lan, **E**xecute, **R**eview — and keeps each phase's reasoning in a single addressable artifact under `.viper/NNN-<slug>/`. The whole workflow ships as a CLI + MCP server + Claude Code skills, with deterministic validation so structural drift gets caught immediately.
+VIPER structures complex work across five canonical phases — **V**ision _(optional)_, **I**nvestigate, **P**lan, **E**xecute, **R**eview — and keeps each phase's reasoning in a single addressable artifact under `.viper/NNN-<slug>/`. The whole workflow ships as a CLI + MCP server + Claude Code skills, with deterministic validation so structural drift gets caught immediately.
 
 A core principle is **maximizing ownership**. The human stays the author at every phase: the agent does legwork (subagent fan-out, codebase reads, plan validation, parallel execution) but the human owns every decision branch. The guided **Review** walkthrough at the end is what closes that loop — it forces the creator to re-internalize what actually shipped before they ship it, and turns the resulting docs into a paced narrative that human PR reviewers can follow instead of doing grep-the-diff archaeology. Without that step, both creator and reviewer lose the thread.
 
@@ -51,7 +51,7 @@ A core principle is **maximizing ownership**. The human stays the author at ever
 
 ## Status
 
-Early pre-release on npm (`@viper-ai/cli`). The CLI, MCP server, all 11 MCP tools, all five phase skills, both subagents, and the four TUI wizards are functional. See [Project status](#project-status) for what's still TODO.
+Early pre-release on npm (`@viper-ai/cli`). The CLI, MCP server, all 12 MCP tools, all five phase skills, both subagents, and the four TUI wizards are functional. See [Project status](#project-status) for what's still TODO.
 
 ---
 
@@ -134,9 +134,9 @@ Install skills, agents, and MCP server config into the current project:
 - With `--strict-hooks`: the hook fails the tool call on validation errors (default: warn-only)
 - With `--force`: overwrites existing skill/agent files (use to refresh after a `viper` upgrade)
 
-### `viper new [slug] [--phases vision,plan,…] [--author email] [--non-interactive]`
+### `viper new [slug] [--phases investigation,plan,…] [--author email] [--non-interactive]`
 
-Atomically scaffold `.viper/NNN-<slug>/` with the selected phase files. Numbering is derived deterministically from existing directories. Author defaults to `git config user.email`.
+Atomically scaffold `.viper/NNN-<slug>/` with the selected phase files. Defaults to the four required phases (Investigate → Plan → Execute → Review); add `vision` when you want the ideation phase. Numbering is derived deterministically from existing directories. Author defaults to `git config user.email`.
 
 ### `viper list [--json] [--status draft|in-progress|complete]`
 
@@ -168,21 +168,22 @@ Remove skills, agents, the `viper` entry from `.mcp.json`, and the PostToolUse h
 
 ## MCP tools
 
-Spawned via `.mcp.json` after `viper init`. All 11 tools are thin adapters over the same library code the CLI uses.
+Spawned via `.mcp.json` after `viper init`. All 12 tools are thin adapters over the same library code the CLI uses.
 
-| Tool                      | What it does                                                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------------- |
-| `viper_ping`              | Capability probe. Returns `{ ok, version, cwd }`.                                            |
-| `viper_validate`          | Validate a phase file, idea dir, or the whole tree.                                          |
-| `viper_list_ideas`        | List ideas with per-phase status.                                                            |
-| `viper_get_phase`         | Read a single phase doc; returns parsed frontmatter, sections, tasks, validation issues.     |
-| `viper_create_idea`       | Atomically create a new idea scaffold from templates.                                        |
-| `viper_set_status`        | Set `viper.status` on a phase doc, refresh `updated`.                                        |
-| `viper_advance_phase`     | Verify `from.status == complete`, create `to.md` from template if missing.                   |
-| `viper_search_tasks`      | Cross-idea task search by query / agent / idea / depends / status.                           |
-| `viper_record_event`      | Append a `task_start` / `task_done` / `deviation` / `note` event to the per-agent JSONL log. |
-| `viper_merge_execution`   | Project all per-agent JSONL events into the canonical `execution.md`. Idempotent.            |
-| `viper_detect_spec_tools` | Detect OpenSpec / SpecKit / GSD in the current project.                                      |
+| Tool                      | What it does                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `viper_ping`              | Capability probe. Returns `{ ok, version, cwd }`.                                                |
+| `viper_validate`          | Validate a phase file, idea dir, or the whole tree.                                              |
+| `viper_list_ideas`        | List ideas with per-phase status.                                                                |
+| `viper_get_phase`         | Read a single phase doc; returns parsed frontmatter, sections, tasks, validation issues.         |
+| `viper_create_idea`       | Atomically create a new idea scaffold from templates.                                            |
+| `viper_set_status`        | Set `viper.status` on a phase doc, refresh `updated`.                                            |
+| `viper_advance_phase`     | Verify `from.status == complete`, create `to.md` from template if missing.                       |
+| `viper_ensure_phase`      | Create a phase doc from template if missing (supports bootstrapping Investigate without Vision). |
+| `viper_search_tasks`      | Cross-idea task search by query / agent / idea / depends / status.                               |
+| `viper_record_event`      | Append a `task_start` / `task_done` / `deviation` / `note` event to the per-agent JSONL log.     |
+| `viper_merge_execution`   | Project all per-agent JSONL events into the canonical `execution.md`. Idempotent.                |
+| `viper_detect_spec_tools` | Detect OpenSpec / SpecKit / GSD in the current project.                                          |
 
 Skills probe `viper_ping` at boot and shell out to `viper <subcommand>` if the MCP server isn't reachable — graceful degradation.
 
@@ -193,14 +194,14 @@ Skills probe `viper_ping` at boot and shell out to `viper <subcommand>` if the M
 Each phase skill is one `SKILL.md` shipped to `.claude/skills/viper-<phase>/`. They all:
 
 1. Probe MCP at boot
-2. Refuse to run if the upstream phase isn't `status: complete`
+2. Refuse to run if a **required** upstream phase isn't `status: complete` (Vision is optional)
 3. Apply a **recap-then-ask-then-cross-pollinate** UX for every multi-option decision
 4. Suggest `/clear` + the next phase on close-out
 
 Key per-phase behaviors:
 
-- **viper-1-vision**: Spawns 4-8 `viper-ideator` subagents in parallel exploring distinct angles. Recaps every variant before asking. Cross-pollination prompt always runs, even if the pick was decisive.
-- **viper-2-investigate**: Splits questions into codebase / external / human piles, fans out `viper-investigator` subagents for the first two, writes a Vocabulary glossary in `investigation.md`.
+- **viper-1-vision** _(optional)_: Spawns 4-8 `viper-ideator` subagents in parallel exploring distinct angles. Recaps every variant before asking. Cross-pollination prompt always runs, even if the pick was decisive.
+- **viper-2-investigate**: Confirms with the user before skipping Vision. Splits questions into codebase / external / human piles, fans out `viper-investigator` subagents for the first two, writes a Vocabulary glossary in `investigation.md`.
 - **viper-3-plan**: Detects OpenSpec/SpecKit/GSD first; offers handoff. Otherwise produces a Feature → Story → Task tree with `agent:N` / `depends:` metadata, validates the DAG, and shows a Parallel Execution Map.
 - **viper-4-execute**: Pure orchestrator. Spawns one `viper-executor` per agent slot, projects JSONL events into `execution.md` after every return. Never reads the codebase itself.
 - **viper-5-review**: Reads all four upstreams + git diff, builds a numbered Demo Walkthrough with `[PAUSE]` markers, walks the user through interactively.
