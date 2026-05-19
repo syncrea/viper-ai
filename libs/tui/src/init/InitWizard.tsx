@@ -99,6 +99,14 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
     else exit();
   };
 
+  // Auto-exit after a successful install — the rendered summary stays on
+  // screen as the terminal's last frame, no key press needed.
+  useEffect(() => {
+    if (step !== 'summary' || installError || !installResult) return;
+    finish(installResult.warnings.length ? 2 : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, installResult, installError]);
+
   if (step === 'banner') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
@@ -241,13 +249,6 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
         Next: try `/viper-1-vision` in Claude Code, or `viper new &lt;slug&gt;
         --non-interactive`.
       </Text>
-      <Box>
-        <Text>Done. Press any key. </Text>
-        <ConfirmInput
-          onConfirm={() => finish(result.warnings.length ? 2 : 0)}
-          onCancel={() => finish(result.warnings.length ? 2 : 0)}
-        />
-      </Box>
     </Box>
   );
 };
