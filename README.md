@@ -19,6 +19,8 @@
 
 > A phased development workflow for Claude Code that combats context rot.
 
+**Docs:** <https://syncrea.ch/viper-ai/>
+
 VIPER structures complex work across five canonical phases — **V**ision _(optional)_, **I**nvestigate, **P**lan, **E**xecute, **R**eview — and keeps each phase's reasoning in a single addressable artifact under `.viper/NNN-<slug>/`. The whole workflow ships as a CLI + MCP server + Claude Code skills, with deterministic validation so structural drift gets caught immediately.
 
 A core principle is **maximizing ownership**. The human stays the author at every phase: the agent does legwork (subagent fan-out, codebase reads, plan validation, parallel execution) but the human owns every decision branch. The guided **Review** walkthrough at the end is what closes that loop — it forces the creator to re-internalize what actually shipped before they ship it, and turns the resulting docs into a paced narrative that human PR reviewers can follow instead of doing grep-the-diff archaeology. Without that step, both creator and reviewer lose the thread.
