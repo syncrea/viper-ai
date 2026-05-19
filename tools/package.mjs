@@ -27,6 +27,19 @@ const pkgJsonRaw = await fs.readFile(
 const rootPkg = JSON.parse(pkgJsonRaw);
 const version = rootPkg.version ?? '0.0.0';
 
+console.log(`→ syncing app package.json versions to ${version}`);
+for (const rel of [
+  'apps/viper-cli/package.json',
+  'apps/viper-mcp/package.json',
+]) {
+  const appPkgPath = path.join(repoRoot, rel);
+  const appPkg = JSON.parse(await fs.readFile(appPkgPath, 'utf8'));
+  if (appPkg.version !== version) {
+    appPkg.version = version;
+    await fs.writeFile(appPkgPath, JSON.stringify(appPkg, null, 2) + '\n');
+  }
+}
+
 console.log(`→ wiping ${path.relative(repoRoot, pub)}`);
 await fs.rm(pub, { recursive: true, force: true });
 await fs.mkdir(path.join(pub, 'dist'), { recursive: true });

@@ -1,15 +1,14 @@
 import { Command } from 'commander';
 import { COMMANDS } from './commands';
 import { defaultContext, type CommandSpec } from './command-spec';
-
-const PKG_VERSION = '0.0.1';
+import { CLI_VERSION } from './version';
 
 export function buildProgram(): Command {
   const program = new Command();
   program
     .name('viper')
     .description('VIPER — phased development workflow for Claude Code')
-    .version(PKG_VERSION);
+    .version(CLI_VERSION);
 
   for (const spec of COMMANDS) registerSpec(program, spec);
 
