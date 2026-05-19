@@ -8,8 +8,7 @@ viper:
   updated: {{updated}}
   authors: [{{author}}]
   related: []
-  upstream:
-    - .viper/{{idea}}/vision.md
+{{upstream}}
   tags: []
 ---
 

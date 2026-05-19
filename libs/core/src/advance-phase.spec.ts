@@ -48,6 +48,7 @@ describe('advancePhase', () => {
     );
     expect(inv).toMatch(/phase: investigation/);
     expect(inv).toMatch(/idea: 001-test/);
+    expect(inv).toMatch(/upstream:\n {4}- \.viper\/001-test\/vision\.md/);
   });
 
   it('refuses to advance when from is not complete', async () => {

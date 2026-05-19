@@ -2,6 +2,7 @@ import { PHASES, parsePhaseDoc, type Phase } from '@viper-ai/schema';
 import { TEMPLATES, loadTemplate } from '@viper-ai/templates';
 import * as fs from 'node:fs/promises';
 import { ideaDir, phaseFile } from './paths';
+import { upstreamYamlForPhase } from './phase-upstream';
 
 export interface AdvancePhaseOptions {
   root: string;
@@ -85,11 +86,13 @@ export async function advancePhase(
     fromParsed.frontmatter.viper.authors[0] ??
     'unknown@example.com';
   const now = new Date().toISOString();
+  const upstream = await upstreamYamlForPhase(opts.root, opts.dirName, opts.to);
   const content = await loadTemplate(TEMPLATES.phases[opts.to], {
     idea: opts.dirName,
     created: now,
     updated: now,
     author,
+    upstream,
   });
   await fs.mkdir(ideaDir(opts.root, opts.dirName), { recursive: true });
   await fs.writeFile(toPath, content, 'utf8');

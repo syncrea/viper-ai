@@ -8,9 +8,7 @@ viper:
   updated: {{updated}}
   authors: [{{author}}]
   related: []
-  upstream:
-    - .viper/{{idea}}/vision.md
-    - .viper/{{idea}}/investigation.md
+{{upstream}}
   tags: []
 ---
 

@@ -44,11 +44,12 @@ describe('readTemplate', () => {
 
 describe('loadTemplate', () => {
   it('substitutes placeholders in a phase template', async () => {
-    const content = await loadTemplate(TEMPLATES.phases.vision, {
+    const content = await loadTemplate(TEMPLATES.phases.investigation, {
       idea: '001-test',
       created: '2026-05-17T10:00:00Z',
       updated: '2026-05-17T10:00:00Z',
       author: 'gion@syncrea.ch',
+      upstream: '  upstream: []',
     });
     expect(content).toContain('001-test');
     expect(content).not.toContain('{{');

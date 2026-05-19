@@ -1,3 +1,4 @@
+export * from './read-package-version';
 export * from './paths';
 export * from './ideas';
 export * from './create-idea';
@@ -6,6 +7,8 @@ export * from './merge-execution';
 export * from './spec-tools';
 export * from './state';
 export * from './advance-phase';
+export * from './ensure-phase';
+export * from './phase-upstream';
 export * from './get-phase';
 export * from './idea-detail';
 export * from './install';
