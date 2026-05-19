@@ -1,3 +1,18 @@
+## 0.1.1 (2026-05-19)
+
+### 🚀 Features
+
+- **tui:** adopt website palette and left-to-right banner gradient ([#6](https://github.com/syncrea/viper-ai/issues/6), [#39](https://github.com/syncrea/viper-ai/issues/39))
+
+### 🩹 Fixes
+
+- **website:** pin composite flags to harden tsc --build chain ([a9e87fd](https://github.com/syncrea/viper-ai/commit/a9e87fd))
+
+### ❤️ Thank You
+
+- Claude Opus 4.7 (1M context)
+- Gion Kunz @gionkunz
+
 ## 0.1.0 (2026-05-19)
 
 ### 🚀 Features
