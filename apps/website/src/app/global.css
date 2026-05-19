@@ -1,0 +1,201 @@
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #08090a;
+}
+
+body {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  color: #d7dcd5;
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+::selection {
+  background: #f5c518;
+  color: #08090a;
+}
+
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ------- Layout container ------- */
+.page-root {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* On wide desktops, render at 125% — restores the "looks like browser zoom 125%" feel. */
+@media (min-width: 1700px) {
+  .page-root {
+    zoom: 1.25;
+  }
+}
+
+/* ------- Padding utilities ------- */
+.pad-section {
+  padding: 64px 56px;
+}
+.pad-hero {
+  padding: 88px 56px 72px;
+}
+.pad-cta {
+  padding: 88px 56px 96px;
+}
+.pad-footer {
+  padding: 40px 56px 48px;
+}
+.pad-nav {
+  padding: 20px 56px;
+}
+
+/* ------- Grid utilities ------- */
+.grid-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 48px;
+  align-items: start;
+  position: relative;
+}
+.grid-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+}
+.grid-integrations {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.grid-cli-row {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+}
+.grid-phase-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* ------- Nav row ------- */
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.nav-links {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  color: #6f7770;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+/* ------- Footer row ------- */
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.footer-links {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  color: #6f7770;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+}
+
+/* ------- CLI example column overflow ------- */
+.cli-example {
+  overflow-x: auto;
+}
+
+/* ------- Tablet ------- */
+@media (max-width: 1024px) {
+  .pad-section {
+    padding: 56px 32px;
+  }
+  .pad-hero {
+    padding: 64px 32px 56px;
+  }
+  .pad-cta {
+    padding: 64px 32px 80px;
+  }
+  .pad-footer {
+    padding: 32px 32px 40px;
+  }
+  .pad-nav {
+    padding: 16px 32px;
+  }
+  .grid-hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .grid-phase-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid-phase-strip > div:nth-child(2n) {
+    border-right: none !important;
+  }
+}
+
+/* ------- Mobile ------- */
+@media (max-width: 640px) {
+  .pad-section {
+    padding: 40px 20px;
+  }
+  .pad-hero {
+    padding: 40px 20px 32px;
+  }
+  .pad-cta {
+    padding: 48px 20px 56px;
+  }
+  .pad-footer {
+    padding: 24px 20px 32px;
+  }
+  .pad-nav {
+    padding: 14px 20px;
+  }
+  .grid-two-col,
+  .grid-integrations,
+  .grid-cli-row,
+  .grid-phase-strip {
+    grid-template-columns: 1fr;
+  }
+  .grid-phase-strip > div {
+    border-right: none !important;
+  }
+  .nav-links {
+    gap: 14px;
+    font-size: 11px;
+  }
+}

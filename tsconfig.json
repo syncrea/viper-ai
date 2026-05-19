@@ -20,6 +20,9 @@
     },
     {
       "path": "./libs/tui"
+    },
+    {
+      "path": "./apps/website"
     }
   ]
 }

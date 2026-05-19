@@ -1,0 +1,12 @@
+{
+  "name": "@viper-ai/website",
+  "version": "0.0.1",
+  "private": true,
+  "dependencies": {
+    "@viper-ai/core": "*",
+    "gray-matter": "^4.0.3",
+    "next": "~16.1.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
