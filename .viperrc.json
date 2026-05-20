@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "targets": [
+    "claude-code",
+    "cursor"
+  ],
+  "installedAt": "2026-05-20T13:01:40.752Z",
+  "compatPaths": [
+    ".agents/skills/viper/SKILL.md",
+    ".agents/skills/viper-1-vision/SKILL.md",
+    ".agents/skills/viper-2-investigate/SKILL.md",
+    ".agents/skills/viper-3-plan/SKILL.md",
+    ".agents/skills/viper-4-execute/SKILL.md",
+    ".agents/skills/viper-5-review/SKILL.md"
+  ],
+  "artifacts": [
+    {
+      "path": ".agents/skills/viper",
+      "uninstall": "directory"
+    },
+    {
+      "path": ".agents/skills/viper-1-vision",
+      "uninstall": "directory"
+    },
+    {
+      "path": ".agents/skills/viper-2-investigate",
+      "uninstall": "directory"
+    },
+    {
+      "path": ".agents/skills/viper-3-plan",
+      "uninstall": "directory"
+    },
+    {
+      "path": ".agents/skills/viper-4-execute",
+      "uninstall": "directory"
+    },
+    {
+      "path": ".agents/skills/viper-5-review",
+      "uninstall": "directory"
+    },
+    {
+      "path": ".mcp.json",
+      "uninstall": "mcp-viper"
+    },
+    {
+      "path": ".cursor/agents/viper-ideator.md",
+      "uninstall": "file"
+    },
+    {
+      "path": ".cursor/agents/viper-investigator.md",
+      "uninstall": "file"
+    },
+    {
+      "path": ".cursor/agents/viper-executor.md",
+      "uninstall": "file"
+    }
+  ]
+}
