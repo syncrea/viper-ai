@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "viper": {
-      "command": "viper-mcp",
-      "args": []
+      "command": "npx",
+      "args": ["-y", "@viper-ai/mcp", "viper-mcp"]
     }
   }
 }
