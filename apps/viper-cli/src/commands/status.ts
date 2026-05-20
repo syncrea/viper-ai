@@ -1,4 +1,9 @@
-import { findIdea, getIdeaDetail, type IdeaDetail } from '@viper-ai/core';
+import {
+  findIdea,
+  getIdeaDetail,
+  taskProgressPhase,
+  type IdeaDetail,
+} from '@viper-ai/core';
 import { PHASES, type Phase } from '@viper-ai/schema';
 import type { CommandSpec } from '../command-spec';
 
@@ -15,7 +20,7 @@ function phaseSummary(detail: IdeaDetail, phase: Phase): string {
   const p = detail.phases[phase];
   if (!p.exists) return `${phase}: -`;
   const bits: string[] = [`${phase}: ${p.status ?? 'unknown'}`];
-  if (phase === 'plan' && p.taskTotal !== undefined) {
+  if (phase === taskProgressPhase(detail) && p.taskTotal !== undefined) {
     bits.push(`tasks ${p.taskDone ?? 0}/${p.taskTotal}`);
   }
   if (p.errorCount) bits.push(`${p.errorCount} errors`);

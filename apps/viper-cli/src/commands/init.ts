@@ -1,4 +1,8 @@
-import { installViper, type InstallResult } from '@viper-ai/core';
+import {
+  installViper,
+  parseTargetList,
+  type InstallResult,
+} from '@viper-ai/core';
 import type { CommandSpec } from '../command-spec';
 
 interface InitOpts {
@@ -6,6 +10,7 @@ interface InitOpts {
   withHooks?: boolean;
   strictHooks?: boolean;
   force?: boolean;
+  targets?: string;
 }
 
 function summarize(result: InstallResult, stdout: NodeJS.WriteStream): void {
@@ -43,6 +48,10 @@ export const initCommand: CommandSpec = {
       .option(
         '--force',
         'overwrite existing skill/agent files and a differing .mcp.json viper entry (use to refresh after a viper upgrade)',
+      )
+      .option(
+        '--targets <ids>',
+        'comma-separated agent tools (claude-code, cursor, opencode, pi); greenfield multi-target install',
       ),
   run: async (rawOpts, args, ctx) => {
     const opts = rawOpts as InitOpts;
@@ -58,11 +67,13 @@ export const initCommand: CommandSpec = {
       });
       return result.exitCode;
     }
+    const targets = opts.targets ? parseTargetList(opts.targets) : undefined;
     const result = await installViper({
       root: ctx.cwd,
       withHooks: opts.withHooks,
       strictHooks: opts.strictHooks,
       force: opts.force,
+      targets,
     });
     summarize(result, ctx.stdout);
     return result.warnings.length > 0 ? 2 : 0;
