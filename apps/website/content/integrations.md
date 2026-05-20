@@ -2,18 +2,24 @@
 section:
   id: '05'
   kicker: 'Integrations'
-  title: 'Built for Claude Code first. More coming.'
+  title: 'Four agent tools in v1. Same VHF, native paths each.'
 integrations:
   - name: Claude Code
     status: shipping
-    blurb: First-class integration. Skills + subagents installed via viper init. MCP server auto-connects from .mcp.json.
+    blurb: Default `viper init`. Skills, subagents, merged `.mcp.json`, optional PostToolUse hook. Semver-safe parity with pre-harness installs.
   - name: Cursor
-    status: planned
-    blurb: Skills export. Same canonical artifacts, same validator. Tracking 2026 Q3.
+    status: shipping
+    blurb: '`viper init --targets cursor` (or wizard). `.cursor/skills/`, agents, MCP, hooks.json v1. Shared `.agents/skills/` when installed with Claude.'
+  - name: OpenCode
+    status: shipping
+    blurb: '`.opencode/skills/`, agents, and `opencode.json` MCP block via `opencodeTransformer`.'
+  - name: Pi
+    status: shipping
+    blurb: 'Partial — skills under `.pi/skills/` and VIPER block in `AGENTS.md`. Subagents and MCP require extensions or another target.'
   - name: Codex CLI
     status: planned
-    blurb: MCP-first integration. Phase skills surface as slash commands.
-  - name: Aider
-    status: evaluating
-    blurb: Artifact-driven mode. VIPER docs as repo context. Under evaluation.
+    blurb: TOML subagents and `config.toml` MCP — on the investigation matrix, not in v1 transformers.
+  - name: Copilot / Junie
+    status: planned
+    blurb: Documented in the VHF support matrix; transformers not shipped in this release.
 ---

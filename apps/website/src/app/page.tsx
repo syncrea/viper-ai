@@ -5,6 +5,7 @@ import {
   getPrinciples,
   getCommands,
   getMcpTools,
+  getHarness,
   getIntegrations,
   getFaq,
 } from '../lib/content';
@@ -34,6 +35,7 @@ export default function HomePage() {
   const principles = getPrinciples();
   const commands = getCommands();
   const mcp = getMcpTools();
+  const harness = getHarness();
   const integrations = getIntegrations();
   const faq = getFaq();
 
@@ -534,6 +536,336 @@ export default function HomePage() {
               </div>
             );
           })}
+        </div>
+      </Section>
+
+      {/* HARNESS / VHF */}
+      <Section
+        id="harness"
+        numId={harness.section.id}
+        kicker={harness.section.kicker}
+        title={harness.section.title}
+      >
+        <div
+          style={{
+            color: theme.muted,
+            fontSize: 13.5,
+            lineHeight: 1.75,
+            maxWidth: 720,
+            marginBottom: 32,
+            whiteSpace: 'pre-wrap',
+          }}
+        >
+          {harness.intro.trim()}
+        </div>
+
+        <div
+          style={{
+            marginBottom: 40,
+            padding: '20px 24px',
+            background: theme.surface,
+            border: `1px solid ${theme.borderStrong}`,
+            borderRadius: 4,
+          }}
+        >
+          <div
+            style={{
+              color: theme.yellow,
+              fontSize: 11,
+              letterSpacing: '0.16em',
+              marginBottom: 14,
+            }}
+          >
+            PURPOSE
+          </div>
+          <ul
+            style={{
+              margin: 0,
+              paddingLeft: 20,
+              color: theme.text,
+              fontSize: 13,
+              lineHeight: 1.7,
+            }}
+          >
+            {harness.purpose.map((p) => (
+              <li key={p} style={{ marginBottom: 8 }}>
+                {inlineCode(p, theme.accent)}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div
+          style={{
+            color: theme.muted,
+            fontSize: 11,
+            letterSpacing: '0.14em',
+            marginBottom: 12,
+          }}
+        >
+          ARTIFACT KINDS
+        </div>
+        <div
+          className="grid-harness-artifacts"
+          style={{
+            border: `1px solid ${theme.border}`,
+            borderRadius: 4,
+            overflow: 'hidden',
+            marginBottom: 36,
+          }}
+        >
+          <div
+            className="grid-harness-artifacts-head"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '100px 120px 1fr 1.4fr',
+              gap: 1,
+              background: theme.border,
+              fontSize: 10,
+              letterSpacing: '0.12em',
+              color: theme.faint,
+            }}
+          >
+            {['KIND', 'STANDARD', 'SCHEMA', 'DESCRIPTION'].map((h) => (
+              <div
+                key={h}
+                style={{
+                  padding: '10px 14px',
+                  background: theme.surface,
+                }}
+              >
+                {h}
+              </div>
+            ))}
+          </div>
+          {harness.artifactKinds.map((row) => (
+            <div
+              key={row.kind}
+              className="grid-harness-artifacts-row"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '100px 120px 1fr 1.4fr',
+                gap: 1,
+                background: theme.border,
+                fontSize: 12,
+              }}
+            >
+              {[
+                { key: 'kind', val: row.kind, accent: true },
+                { key: 'standard', val: row.standard, accent: false },
+                { key: 'schema', val: row.schema, accent: false },
+                { key: 'description', val: row.description, accent: false },
+              ].map((cell) => (
+                <div
+                  key={cell.key}
+                  style={{
+                    padding: '12px 14px',
+                    background: theme.bg,
+                    color: cell.accent ? theme.accent : theme.muted,
+                    lineHeight: 1.55,
+                    fontFamily: cell.accent
+                      ? '"Geist Mono", monospace'
+                      : 'inherit',
+                  }}
+                >
+                  {cell.val}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <div
+          style={{
+            color: theme.muted,
+            fontSize: 13,
+            lineHeight: 1.7,
+            marginBottom: 36,
+            whiteSpace: 'pre-wrap',
+          }}
+        >
+          {inlineCode(harness.schemasNote.trim(), theme.text)}
+        </div>
+
+        <div
+          style={{
+            color: theme.muted,
+            fontSize: 11,
+            letterSpacing: '0.14em',
+            marginBottom: 12,
+          }}
+        >
+          V1 TRANSFORMERS
+        </div>
+        <div
+          className="grid-two-col"
+          style={{
+            background: theme.border,
+            border: `1px solid ${theme.border}`,
+            borderRadius: 4,
+            marginBottom: 36,
+          }}
+        >
+          {harness.targets.map((t) => (
+            <div
+              key={t.id}
+              style={{ background: theme.bg, padding: '18px 22px' }}
+            >
+              <div
+                style={{
+                  color: theme.accent,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  marginBottom: 4,
+                }}
+              >
+                {t.id}
+              </div>
+              <div
+                style={{
+                  color: theme.faint,
+                  fontSize: 11,
+                  marginBottom: 8,
+                }}
+              >
+                {t.transformer}
+              </div>
+              <div
+                style={{
+                  color: theme.muted,
+                  fontSize: 12.5,
+                  lineHeight: 1.6,
+                }}
+              >
+                {t.note}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div
+          style={{
+            padding: '22px 26px',
+            background: theme.surface,
+            border: `1px solid ${theme.border}`,
+            borderRadius: 4,
+            marginBottom: 36,
+          }}
+        >
+          <div
+            style={{
+              color: theme.yellow,
+              fontSize: 11,
+              letterSpacing: '0.16em',
+              marginBottom: 10,
+            }}
+          >
+            SDK / PACKAGE
+          </div>
+          <pre
+            style={{
+              margin: '0 0 14px',
+              padding: '14px 18px',
+              background: theme.bg,
+              border: `1px solid ${theme.border}`,
+              borderRadius: 4,
+              color: theme.text,
+              fontSize: 13,
+              overflowX: 'auto',
+            }}
+          >
+            {harness.npm.install}
+          </pre>
+          <div style={{ color: theme.muted, fontSize: 12.5, lineHeight: 1.65 }}>
+            Package:{' '}
+            <span style={{ color: theme.text }}>{harness.npm.package}</span>
+            <br />
+            {harness.npm.note}
+          </div>
+        </div>
+
+        <div
+          className="grid-two-col"
+          style={{
+            background: theme.border,
+            border: `1px solid ${theme.border}`,
+            borderRadius: 4,
+            marginBottom: 36,
+          }}
+        >
+          {harness.api.map((entry) => (
+            <div
+              key={entry.name}
+              style={{ background: theme.bg, padding: '16px 20px' }}
+            >
+              <div
+                style={{
+                  color: theme.text,
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  marginBottom: 6,
+                  fontFamily: '"Geist Mono", monospace',
+                }}
+              >
+                {entry.name}
+              </div>
+              <div
+                style={{
+                  color: theme.muted,
+                  fontSize: 12,
+                  lineHeight: 1.6,
+                }}
+              >
+                {entry.desc}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {harness.examples.map((ex) => (
+          <div key={ex.title} style={{ marginBottom: 28 }}>
+            <div
+              style={{
+                color: theme.muted,
+                fontSize: 11,
+                letterSpacing: '0.12em',
+                marginBottom: 10,
+              }}
+            >
+              {ex.title.toUpperCase()}
+            </div>
+            <pre
+              className="cli-example"
+              style={{
+                margin: 0,
+                padding: '20px 24px',
+                background: theme.bg,
+                border: `1px solid ${theme.border}`,
+                borderRadius: 4,
+                color: theme.text,
+                fontSize: 12,
+                lineHeight: 1.65,
+                whiteSpace: 'pre',
+              }}
+            >
+              {ex.code.replace(/\n$/, '')}
+            </pre>
+          </div>
+        ))}
+
+        <div
+          style={{
+            marginTop: 8,
+            padding: '18px 22px',
+            background: theme.surface,
+            border: `1px dashed ${theme.border}`,
+            borderRadius: 4,
+            color: theme.muted,
+            fontSize: 12.5,
+            lineHeight: 1.7,
+          }}
+        >
+          {inlineCode(harness.cliNote.trim(), theme.text)}
         </div>
       </Section>
 

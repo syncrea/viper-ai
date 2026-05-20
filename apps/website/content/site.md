@@ -8,6 +8,7 @@ nav:
   - { href: '#cli', label: 'cli' }
   - { href: '#mcp', label: 'mcp' }
   - { href: '#integrations', label: 'integrations' }
+  - { href: '#harness', label: 'harness' }
   - { href: '#faq', label: 'faq' }
 github: https://github.com/syncrea/viper-ai
 npm: https://www.npmjs.com/package/@viper-ai/cli

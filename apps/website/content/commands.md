@@ -6,8 +6,8 @@ section:
   intro: 'Two bins land on your `$PATH`: `viper` (the CLI) and `viper-mcp` (the stdio server Claude Code spawns via .mcp.json).'
 commands:
   - name: viper init
-    flags: '[--with-hooks] [--strict-hooks] [--force] [--non-interactive]'
-    desc: Install skills, agents, and MCP server config into the current project.
+    flags: '[--targets claude-code,cursor,…] [--with-hooks] [--strict-hooks] [--force] [--non-interactive]'
+    desc: Install harness artifacts into the current project. Default (no --targets) is Claude Code only; multi-tool writes .viperrc.json for uninstall.
     example: |
       $ viper init --with-hooks
         ✓ .claude/skills/viper-1-vision

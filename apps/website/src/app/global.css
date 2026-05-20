@@ -91,6 +91,19 @@ details > summary::-webkit-details-marker {
   grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
+.grid-harness-artifacts-head,
+.grid-harness-artifacts-row {
+  display: grid;
+}
+@media (max-width: 900px) {
+  .grid-harness-artifacts-head {
+    display: none;
+  }
+  .grid-harness-artifacts-row {
+    grid-template-columns: 1fr !important;
+    margin-bottom: 1px;
+  }
+}
 .grid-cli-row {
   display: grid;
   grid-template-columns: 300px 1fr;
@@ -187,6 +200,7 @@ details > summary::-webkit-details-marker {
   }
   .grid-two-col,
   .grid-integrations,
+  .grid-harness-artifacts-row,
   .grid-cli-row,
   .grid-phase-strip {
     grid-template-columns: 1fr;

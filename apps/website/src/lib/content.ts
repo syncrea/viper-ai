@@ -108,6 +108,42 @@ export interface IntegrationsContent {
   integrations: Integration[];
 }
 
+export interface HarnessArtifactKind {
+  kind: string;
+  standard: string;
+  schema: string;
+  description: string;
+}
+
+export interface HarnessTarget {
+  id: string;
+  transformer: string;
+  note: string;
+}
+
+export interface HarnessExample {
+  title: string;
+  code: string;
+}
+
+export interface HarnessApiEntry {
+  name: string;
+  desc: string;
+}
+
+export interface HarnessContent {
+  section: { id: string; kicker: string; title: string };
+  intro: string;
+  purpose: string[];
+  npm: { package: string; install: string; note: string };
+  artifactKinds: HarnessArtifactKind[];
+  schemasNote: string;
+  targets: HarnessTarget[];
+  api: HarnessApiEntry[];
+  examples: HarnessExample[];
+  cliNote: string;
+}
+
 export interface FaqItem {
   q: string;
   a: string;
@@ -128,4 +164,6 @@ export const getMcpTools = (): McpToolsContent =>
   load<McpToolsContent>('mcp-tools.md');
 export const getIntegrations = (): IntegrationsContent =>
   load<IntegrationsContent>('integrations.md');
+export const getHarness = (): HarnessContent =>
+  load<HarnessContent>('harness.md');
 export const getFaq = (): FaqContent => load<FaqContent>('faq.md');
