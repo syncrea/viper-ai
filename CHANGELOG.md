@@ -1,3 +1,13 @@
+## 0.2.2 (2026-05-20)
+
+### 🩹 Fixes
+
+- **tui:** drop snake animation from CLI banner ([175d2bb](https://github.com/syncrea/viper-ai/commit/175d2bb))
+
+### ❤️ Thank You
+
+- Gion Kunz @gionkunz
+
 ## 0.2.1 (2026-05-20)
 
 ### 🩹 Fixes
