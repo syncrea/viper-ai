@@ -3,9 +3,13 @@
   "version": "0.1.1",
   "license": "MIT",
   "scripts": {
-    "package": "node tools/package.mjs",
-    "package:harness": "node tools/package-harness.mjs",
-    "release": "nx release viper-cli viper-mcp @viper-ai/harness --skip-publish && node tools/sync-root-version.mjs && node tools/package.mjs && node tools/package-harness.mjs"
+    "package": "nx run-many -t package --projects=@viper-ai/viper-cli,@viper-ai/viper-mcp",
+    "package:cli": "nx run @viper-ai/viper-cli:package",
+    "package:mcp": "nx run @viper-ai/viper-mcp:package",
+    "link:cli": "npm link --prefix apps/viper-cli/dist",
+    "link:mcp": "npm link --prefix apps/viper-mcp/dist",
+    "release": "nx release --skip-publish",
+    "release:publish": "nx release publish"
   },
   "private": true,
   "dependencies": {

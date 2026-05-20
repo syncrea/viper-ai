@@ -91,7 +91,12 @@
     }
   },
   "release": {
-    "projects": ["apps/viper-cli", "apps/viper-mcp", "libs/harness"],
+    "projects": [
+      "apps/viper-cli",
+      "apps/viper-mcp",
+      "libs/templates",
+      "libs/harness"
+    ],
     "projectsRelationship": "fixed",
     "releaseTagPattern": "v{version}",
     "version": {
@@ -99,7 +104,8 @@
       "generatorOptions": {
         "currentVersionResolver": "disk"
       },
-      "postVersionCommand": "node tools/sync-root-version.mjs"
+      "preVersionCommand": "npx nx run-many -t build",
+      "postVersionCommand": "node tools/sync-root-version.mjs && npx nx run-many -t package --projects=@viper-ai/viper-cli,@viper-ai/viper-mcp && npx nx run @viper-ai/templates:copy-template-files"
     },
     "changelog": {
       "workspaceChangelog": {

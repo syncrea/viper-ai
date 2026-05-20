@@ -3,10 +3,9 @@
  * Mirror the version from apps/viper-cli/package.json onto the workspace root
  * package.json, and stage it so `nx release` includes it in the release commit.
  *
- * Why: tools/package.mjs (the bundler that synthesizes dist/publish for the
- * published @syncrea/viper-cli package) reads the version from the workspace
- * root. nx release only bumps app-level package.json files, so without this
- * sync step the synthesized package would ship with a stale version.
+ * Why: the workspace root package.json carries the repo version used by
+ * tooling. nx release bumps app/lib package.json files; this keeps the root in
+ * sync for scripts and docs.
  *
  * Invoked as the `release.version.postVersionCommand` hook in nx.json.
  */

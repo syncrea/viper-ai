@@ -1,8 +1,47 @@
 {
   "name": "@viper-ai/templates",
-  "version": "0.0.1",
-  "private": true,
+  "version": "0.1.1",
+  "description": "VIPER skill, agent, hook, and MCP templates",
   "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "package.json"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/syncrea/viper-ai.git",
+    "directory": "libs/templates"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "nx": {
+    "targets": {
+      "copy-template-files": {
+        "dependsOn": [
+          "build"
+        ],
+        "executor": "nx:run-commands",
+        "cache": true,
+        "outputs": [
+          "{projectRoot}/dist/files"
+        ],
+        "options": {
+          "command": "cp -r src/files dist/files",
+          "cwd": "libs/templates"
+        }
+      },
+      "nx-release-publish": {
+        "dependsOn": [
+          "copy-template-files"
+        ],
+        "options": {
+          "packageRoot": "libs/templates"
+        }
+      }
+    }
+  },
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

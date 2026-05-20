@@ -1,11 +1,23 @@
 {
   "name": "@viper-ai/harness",
-  "version": "0.0.1",
-  "private": true,
+  "version": "0.1.1",
   "description": "VIPER Harness Format (VHF) — schemas and per–agent-tool transformers",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/syncrea/viper-ai.git",
+    "directory": "libs/harness"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "exports": {
     "./package.json": "./package.json",
     ".": {
@@ -17,18 +29,9 @@
   },
   "nx": {
     "targets": {
-      "package": {
-        "dependsOn": [
-          "build"
-        ],
-        "executor": "nx:run-commands",
-        "cache": true,
-        "outputs": [
-          "{workspaceRoot}/dist/publish-harness"
-        ],
+      "nx-release-publish": {
         "options": {
-          "command": "node tools/package-harness.mjs",
-          "cwd": "{workspaceRoot}"
+          "packageRoot": "libs/harness"
         }
       }
     }
