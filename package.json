@@ -1,6 +1,6 @@
 {
   "name": "@viper-ai/source",
-  "version": "0.1.1",
+  "version": "0.2.1",
   "license": "MIT",
   "scripts": {
     "package": "npm run package:libs && npm run package:apps",
