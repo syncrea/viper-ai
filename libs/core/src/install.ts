@@ -178,6 +178,35 @@ async function installClaudeOnly(opts: InstallOptions): Promise<InstallResult> {
   return result;
 }
 
+function multiTargetOverlapWarnings(
+  targets: readonly AgentToolId[],
+): string[] {
+  const set = new Set(targets);
+  if (set.size <= 1) return [];
+
+  const warnings: string[] = [];
+
+  if (set.has('opencode')) {
+    warnings.push(
+      'OpenCode discovers skills from `.opencode/skills/`, `.claude/skills/`, and `.agents/skills/` along the repo tree. VIPER phase skills appear in the skill tool (/skills), not as `/name` slash commands unless you add `.opencode/commands/*.md`.',
+    );
+  }
+
+  if (set.has('pi') && (set.has('claude-code') || set.has('cursor'))) {
+    warnings.push(
+      'Pi and the Claude+Cursor compat layer both use overlapping skill discovery paths. Compat `.agents/skills/` is omitted when Pi or OpenCode is selected; each tool gets its own skill tree.',
+    );
+  }
+
+  if (set.has('claude-code')) {
+    warnings.push(
+      'Claude Code discovers `.claude/skills/` from the current directory up to the git root. A VIPER install in a subfolder (e.g. tmp/) can stack with skills already installed at the repo root — use one install root or uninstall the other copy.',
+    );
+  }
+
+  return warnings;
+}
+
 async function installWithTargets(
   opts: InstallOptions & { targets: AgentToolId[] },
 ): Promise<InstallResult> {
@@ -188,7 +217,7 @@ async function installWithTargets(
     created: [],
     merged: [],
     skipped: [],
-    warnings: [],
+    warnings: [...multiTargetOverlapWarnings(targets)],
   };
   const force = opts.force ?? false;
   const manifestArtifacts: ViperRcArtifact[] = [];
