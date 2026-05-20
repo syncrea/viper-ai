@@ -2,7 +2,9 @@
 
 You are inside the **VIPER monorepo** — the tooling that ships the phased-development workflow as an npm package. This file documents the conventions that aren't obvious from reading the code.
 
-Read [README.md](./README.md) first for what VIPER _is_. This document is about working _on_ it.
+Read [README.md](./README.md) first for what VIPER _is_. This document is about working _on_ it. See also [AGENTS.md](./AGENTS.md) for the agent entry point.
+
+**TypeScript:** before writing or modifying TypeScript, read [docs/guidelines/typescript.md](./docs/guidelines/typescript.md).
 
 ---
 
@@ -29,6 +31,8 @@ libs/
 tools/
   package.mjs         # esbuild bundle pipeline → dist/publish/
 docs/
+  guidelines/
+    typescript.md     # TypeScript coding standards — read before writing TS
   high-level-plan.md  # design rationale
   implementation-plan.md
 ```
