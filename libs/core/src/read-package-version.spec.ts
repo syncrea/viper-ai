@@ -30,8 +30,8 @@ describe('readPackageVersion', () => {
 
   it('falls back to the publish package name', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'viper-pkg-ver-'));
-    const binDir = path.join(root, 'dist', 'publish', 'dist');
-    await writePkg(path.dirname(binDir), '@viper-ai/cli', '2.0.0');
+    const binDir = path.join(root, 'apps', 'viper-cli', 'dist');
+    await writePkg(binDir, '@viper-ai/cli', '2.0.0');
     await fs.mkdir(binDir, { recursive: true });
 
     expect(

@@ -127,6 +127,11 @@ describe('opencodeTransformer conformance', () => {
     };
     expect(merged.model).toBe('test-model');
     expect(merged.mcp.other.command).toEqual(['other-mcp']);
-    expect(merged.mcp.viper.command).toEqual(['viper-mcp']);
+    expect(merged.mcp.viper.command).toEqual([
+      'npx',
+      '-y',
+      '@viper-ai/mcp',
+      'viper-mcp',
+    ]);
   });
 });

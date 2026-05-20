@@ -42,7 +42,12 @@ describe('installViper default layout (non-interactive parity)', () => {
     }
 
     const mcp = JSON.parse(layout['.mcp.json']);
-    expect(mcp.mcpServers.viper.command).toBe('viper-mcp');
+    expect(mcp.mcpServers.viper.command).toBe('npx');
+    expect(mcp.mcpServers.viper.args).toEqual([
+      '-y',
+      '@viper-ai/mcp',
+      'viper-mcp',
+    ]);
     expect(layout['.viper/.gitignore']).toContain('.viper-runtime/');
     expect(
       await fs.readFile(path.join(root, '.viper/.viper-state.json'), 'utf8'),

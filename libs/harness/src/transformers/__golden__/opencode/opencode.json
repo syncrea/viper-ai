@@ -3,6 +3,9 @@
     "viper": {
       "type": "local",
       "command": [
+        "npx",
+        "-y",
+        "@viper-ai/mcp",
         "viper-mcp"
       ],
       "enabled": true

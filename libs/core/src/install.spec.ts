@@ -40,7 +40,10 @@ describe('installViper', () => {
     const mcp = JSON.parse(
       await fs.readFile(path.join(root, '.mcp.json'), 'utf8'),
     );
-    expect(mcp.mcpServers.viper.command).toBe('viper-mcp');
+    expect(mcp.mcpServers.viper).toEqual({
+      command: 'npx',
+      args: ['-y', '@viper-ai/mcp', 'viper-mcp'],
+    });
   });
 
   it('preserves existing keys in .mcp.json and adds viper', async () => {
@@ -86,7 +89,12 @@ describe('installViper', () => {
     const mcp = JSON.parse(
       await fs.readFile(path.join(root, '.mcp.json'), 'utf8'),
     );
-    expect(mcp.mcpServers.viper.command).toBe('viper-mcp');
+    expect(mcp.mcpServers.viper.command).toBe('npx');
+    expect(mcp.mcpServers.viper.args).toEqual([
+      '-y',
+      '@viper-ai/mcp',
+      'viper-mcp',
+    ]);
   });
 
   it('appends to existing .gitignore without duplicating', async () => {
