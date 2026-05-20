@@ -81,11 +81,15 @@ Order: `@viper-ai/harness` → `@viper-ai/cli` → `@viper-ai/mcp`.
 ## Release
 
 ```bash
-npm run release          # version + changelog + package dist (skip npm)
+npm run release          # nx release (version + changelog + git) then package dist
 npm run release:publish  # npm publish all release projects
 ```
 
-Release projects: `apps/viper-cli`, `apps/viper-mcp`, `libs/harness`.
+Use `npm run release` / `nx release`, not `nx release version` alone — Nx 22 expects
+`release.git` at the top level for the full command (see `nx.json`).
+
+Release projects: `apps/viper-cli`, `apps/viper-mcp`, `libs/harness`. Workspace root
+`package.json` is bumped via `release.version.manifestRootsToUpdate`.
 
 ## Troubleshooting: `Cannot find module .../dist/publish/dist/cli.js`
 

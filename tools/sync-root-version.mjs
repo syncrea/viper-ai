@@ -7,7 +7,8 @@
  * tooling. nx release bumps app/lib package.json files; this keeps the root in
  * sync for scripts and docs.
  *
- * Invoked as the `release.version.postVersionCommand` hook in nx.json.
+ * Manual fallback if workspace root package.json drifts from apps/viper-cli.
+ * Nx release should keep them aligned via release.version.manifestRootsToUpdate.
  */
 import { execSync } from 'node:child_process';
 import * as fs from 'node:fs/promises';

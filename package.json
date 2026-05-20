@@ -13,7 +13,7 @@
     "link:harness": "npm link libs/harness",
     "publish": "npm run package && node tools/publish-all.mjs",
     "publish:only": "node tools/publish-all.mjs",
-    "release": "nx release --skip-publish",
+    "release": "nx release --skip-publish && npm run package",
     "release:publish": "nx release publish"
   },
   "private": true,

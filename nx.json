@@ -93,14 +93,13 @@
   "release": {
     "projects": ["apps/viper-cli", "apps/viper-mcp", "libs/harness"],
     "projectsRelationship": "fixed",
-    "releaseTagPattern": "v{version}",
+    "releaseTag": {
+      "pattern": "v{version}"
+    },
     "version": {
       "conventionalCommits": true,
-      "generatorOptions": {
-        "currentVersionResolver": "disk"
-      },
-      "preVersionCommand": "npx nx run-many -t build",
-      "postVersionCommand": "node tools/sync-root-version.mjs && npm run package"
+      "manifestRootsToUpdate": ["{projectRoot}", "."],
+      "preVersionCommand": "npx nx run-many -t build"
     },
     "changelog": {
       "workspaceChangelog": {
