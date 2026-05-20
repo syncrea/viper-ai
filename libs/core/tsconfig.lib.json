@@ -13,9 +13,6 @@
       "path": "../harness/tsconfig.lib.json"
     },
     {
-      "path": "../templates/tsconfig.lib.json"
-    },
-    {
       "path": "../schema/tsconfig.lib.json"
     }
   ],

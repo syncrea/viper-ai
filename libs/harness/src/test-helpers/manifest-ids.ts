@@ -1,4 +1,4 @@
-/** VIPER template IDs (mirrors @viper-ai/templates manifest; test-only). */
+/** VIPER template IDs (mirrors @viper-ai/core manifest; test-only). */
 export const SKILL_IDS = [
   'viper',
   'viper-1-vision',

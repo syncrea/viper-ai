@@ -4,7 +4,7 @@ import type { HarnessArtifact } from '../types';
 
 const defaultTemplatesRoot = path.join(
   __dirname,
-  '../../../templates/src/files',
+  '../../../core/src/templates/files',
 );
 
 async function readTemplateFile(

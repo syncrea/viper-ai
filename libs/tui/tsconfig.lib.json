@@ -34,9 +34,6 @@
   "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx"],
   "references": [
     {
-      "path": "../templates/tsconfig.lib.json"
-    },
-    {
       "path": "../schema/tsconfig.lib.json"
     },
     {

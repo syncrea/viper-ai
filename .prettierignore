@@ -4,6 +4,6 @@
 /.nx/cache
 /.nx/workspace-data
 # Template assets contain {{placeholder}} tokens that prettier mangles
-libs/templates/src/files/**
+libs/core/src/templates/files/**
 # Golden conformance trees must match transformer output byte-for-byte
 libs/harness/src/transformers/__golden__/**

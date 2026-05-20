@@ -20,9 +20,6 @@
   ],
   "references": [
     {
-      "path": "../../libs/templates/tsconfig.lib.json"
-    },
-    {
       "path": "../../libs/schema/tsconfig.lib.json"
     },
     {

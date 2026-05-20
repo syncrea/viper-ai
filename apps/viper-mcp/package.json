@@ -128,7 +128,6 @@
     "@modelcontextprotocol/sdk": "^1.29.0",
     "@viper-ai/core": "*",
     "@viper-ai/schema": "*",
-    "@viper-ai/templates": "*",
     "tslib": "^2.3.0",
     "zod": "^4.4.3"
   }

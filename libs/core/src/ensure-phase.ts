@@ -1,5 +1,5 @@
 import { type Phase } from '@viper-ai/schema';
-import { TEMPLATES, loadTemplate } from '@viper-ai/templates';
+import { TEMPLATES, loadTemplate } from './templates';
 import * as fs from 'node:fs/promises';
 import { ideaDir, phaseFile } from './paths';
 import { upstreamYamlForPhase } from './phase-upstream';

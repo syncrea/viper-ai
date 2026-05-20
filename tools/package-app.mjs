@@ -95,7 +95,7 @@ await fs.chmod(path.join(outDir, 'main.js'), 0o755);
 
 console.log('→ copying templates');
 await fs.cp(
-  path.join(repoRoot, 'libs/templates/src/files'),
+  path.join(repoRoot, 'libs/core/src/templates/files'),
   path.join(outDir, 'templates'),
   { recursive: true },
 );

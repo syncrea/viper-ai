@@ -67,7 +67,7 @@ targets:
     note: 'Skills + `AGENTS.md` merge only; subagents and MCP documented as gaps.'
 api:
   - name: loadViperBundle() (monorepo / viper CLI)
-    desc: 'Loads the VIPER template tree as `HarnessArtifact[]` from workspace `@viper-ai/templates` — not part of the published harness API.'
+    desc: 'Loads the VIPER template tree as `HarnessArtifact[]` from `@viper-ai/core` — not part of the published harness API.'
   - name: getTransformerForTarget(id)
     desc: 'Resolve the transformer for `claude-code` | `cursor` | `opencode` | `pi`.'
   - name: availableTransformers()

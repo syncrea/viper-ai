@@ -1,6 +1,6 @@
 # @viper-ai/harness
 
-VIPER Harness Format (VHF) — schemas, validators, and per–agent-tool transformers. Maps **your** `HarnessArtifact[]` (content + metadata) to repo-local paths each coding agent reads. VIPER’s bundled skills/agents/MCP live in `@viper-ai/templates`; the CLI loads them and passes artifacts into this library.
+VIPER Harness Format (VHF) — schemas, validators, and per–agent-tool transformers. Maps **your** `HarnessArtifact[]` (content + metadata) to repo-local paths each coding agent reads. VIPER’s bundled skills/agents/MCP live in `@viper-ai/core` (`loadViperBundle`); the CLI loads them and passes artifacts into this library.
 
 ## v1 scope: four agent tools
 
@@ -75,13 +75,11 @@ npm install @viper-ai/harness
 Only **`@viper-ai/harness`** is required for VHF schemas and transformers. VIPER’s default skills/agents ship inside **`@viper-ai/cli`** / **`@viper-ai/mcp`** (via `viper init`), not as a separate templates package.
 
 ```typescript
-import {
-  getTransformerForTarget,
-  applyTargetWrites,
-  type HarnessArtifact,
-} from '@viper-ai/harness';
+import { getTransformerForTarget, applyTargetWrites, type HarnessArtifact } from '@viper-ai/harness';
 
-const artifacts: HarnessArtifact[] = [/* ... */];
+const artifacts: HarnessArtifact[] = [
+  /* ... */
+];
 const writes = getTransformerForTarget('cursor')(artifacts, {
   root: process.cwd(),
   target: 'cursor',

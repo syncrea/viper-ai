@@ -8,7 +8,7 @@ import {
   VIPERRC_FILENAME,
   ViperRcSchema,
 } from '@viper-ai/harness';
-import { loadViperBundle, SKILL_IDS } from '@viper-ai/templates';
+import { loadViperBundle, SKILL_IDS } from './templates';
 import { installViper } from './install';
 
 async function mkTmp(): Promise<string> {
@@ -83,10 +83,12 @@ describe('installViper --targets', () => {
     expect(await exists(path.join(root, '.cursor/skills/viper/SKILL.md'))).toBe(
       true,
     );
-    expect(await exists(path.join(root, '.opencode/skills/viper/SKILL.md'))).toBe(
+    expect(
+      await exists(path.join(root, '.opencode/skills/viper/SKILL.md')),
+    ).toBe(true);
+    expect(await exists(path.join(root, '.pi/skills/viper/SKILL.md'))).toBe(
       true,
     );
-    expect(await exists(path.join(root, '.pi/skills/viper/SKILL.md'))).toBe(true);
   });
 
   it('writes .agents/skills compat tree when compat writes run before claude', async () => {

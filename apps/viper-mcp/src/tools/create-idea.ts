@@ -5,7 +5,7 @@ import {
   upstreamYamlForScaffold,
 } from '@viper-ai/core';
 import { PHASES, type Phase } from '@viper-ai/schema';
-import { TEMPLATES, loadTemplate } from '@viper-ai/templates';
+import { TEMPLATES, loadTemplate } from '@viper-ai/core';
 import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
 import { z } from 'zod';

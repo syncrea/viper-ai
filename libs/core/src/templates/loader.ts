@@ -7,9 +7,9 @@ import * as path from 'node:path';
  *
  * Search order:
  *   1. `VIPER_TEMPLATES_DIR` env var (explicit override).
- *   2. `<this-module>/files/`        — workspace source layout.
- *   3. `<this-module>/../files/`     — compiled lib (built dist alongside source files).
- *   4. `<this-module>/../templates/` — published app layout (bundled main.js + sibling templates/).
+ *   2. `<package>/templates/` — published CLI/MCP (`main.js` + sibling `templates/`).
+ *   3. `<this-module>/files/` — workspace / compiled `@viper-ai/core` layout.
+ *   4. Legacy paths for older installs and dev layouts.
  */
 let cachedRoot: string | undefined;
 
@@ -24,10 +24,11 @@ export async function resolveTemplateRoot(): Promise<string> {
 
   const selfDir = __dirname;
   const candidates = [
-    path.join(selfDir, 'files'), // workspace dev (loader runs from src/)
-    path.join(selfDir, '..', 'src', 'files'), // workspace dev compiled (loader from dist/)
-    path.join(selfDir, '..', 'files'), // compiled lib with copied assets
-    path.join(selfDir, '..', 'templates'), // published bundle (dist + sibling templates/)
+    path.join(selfDir, 'templates'),
+    path.join(selfDir, 'files'),
+    path.join(selfDir, '..', 'templates'),
+    path.join(selfDir, '..', 'src', 'templates', 'files'),
+    path.join(selfDir, '..', 'files'),
     path.join(selfDir, '..', '..', 'templates'),
   ];
 

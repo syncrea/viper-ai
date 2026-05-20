@@ -127,7 +127,6 @@
   "dependencies": {
     "@viper-ai/core": "*",
     "@viper-ai/schema": "*",
-    "@viper-ai/templates": "*",
     "@viper-ai/tui": "*",
     "commander": "^14.0.2",
     "tslib": "^2.3.0"

@@ -25,8 +25,7 @@ apps/
   viper-mcp/          # MCP stdio server
 libs/
   schema/             # Zod schemas, parser, task DAG validator, migration framework
-  core/               # filesystem ops + business logic (CJS)
-  templates/          # bundled .md content for skills/agents/hooks/phases + loader
+  core/               # filesystem ops, business logic, bundled templates (CJS)
   tui/                # React wizards via @wolf-tui/react (ESM, the lone exception)
 tools/
   package-app.mjs     # bundle CLI/MCP → apps/*/dist for npm link / publish
@@ -82,12 +81,12 @@ If a workspace-out-of-sync warning appears, `echo y | npx nx sync` to apply TS p
 
 ## Build & publish flow
 
-Three published npm packages: **`@viper-ai/cli`**, **`@viper-ai/mcp`** (bundled under `apps/*/dist/`, include `templates/`), and **`@viper-ai/harness`** (VHF only). **`@viper-ai/templates`** is workspace-only; CLI/MCP load it via `@viper-ai/core` at build time.
+Three published npm packages: **`@viper-ai/cli`**, **`@viper-ai/mcp`** (bundled under `apps/*/dist/`, include `templates/`), and **`@viper-ai/harness`** (VHF only). VIPER markdown templates live in **`libs/core/src/templates/files/`** and ship via `@viper-ai/core` (`loadViperBundle`, `loadTemplate`).
 
 Each app has an Nx **`package`** target (`tools/package-app.mjs`) that:
 
 1. esbuild-bundles `src/main.ts` → `apps/<app>/dist/main.js` (CJS + shebang)
-2. Copies `libs/templates/src/files/` → `apps/<app>/dist/templates/`
+2. Copies `libs/core/src/templates/files/` → `apps/<app>/dist/templates/`
 3. Writes a publishable `package.json` in that dist folder
 
 ```bash
@@ -159,11 +158,11 @@ MCP smoke test: `apps/viper-mcp/src/integration.spec.ts` (stdio client against p
 
 ## Skill content lives under templates
 
-The five phase skills + three subagent definitions are checked in as **markdown templates** at `libs/templates/src/files/skills/` and `libs/templates/src/files/agents/`. They get copied into the user's project on `viper init`.
+The five phase skills + three subagent definitions are checked in as **markdown templates** at `libs/core/src/templates/files/skills/` and `libs/core/src/templates/files/agents/`. They get copied into the user's project on `viper init`.
 
 To **update** skill content:
 
-1. Edit the templates in `libs/templates/src/files/`
+1. Edit the templates in `libs/core/src/templates/files/`
 2. `npm run package` to refresh the bundle
 3. In the test project: `viper init --non-interactive --force` overwrites the user's existing `.claude/skills/*` with the updated versions
 

@@ -319,7 +319,7 @@ To smoke-test the MCP server:
 
 - `libs/schema` — frontmatter schema, sections, task parser + DAG validator, migration framework
 - `libs/core` — paths, ideas, events, merge, install, summarize, validate, search-tasks, idea-detail
-- `libs/templates` — 5 phase scaffolds, 6 skill stubs, 3 agent stubs, hooks + MCP snippets
+- `libs/core/src/templates` — 5 phase scaffolds, 6 skill stubs, 3 agent stubs, hooks + MCP snippets (loaded via `@viper-ai/core`)
 - `apps/viper-cli` — all 7 commands with both TUI and non-interactive paths
 - `apps/viper-mcp` — 11 MCP tools
 - Phase skills (`viper`, `viper-1-vision`, `viper-2-investigate`, `viper-3-plan`, `viper-4-execute`, `viper-5-review`) and subagents (`viper-ideator`, `viper-investigator`, `viper-executor`)

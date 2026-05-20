@@ -10,8 +10,8 @@ import {
   type ApplyWritesResult,
   type ViperRcArtifact,
 } from '@viper-ai/harness';
-import type { AgentId, SkillId } from '@viper-ai/templates';
-import { loadViperBundle } from '@viper-ai/templates';
+import type { AgentId, SkillId } from './templates';
+import { loadViperBundle } from './templates';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import {
@@ -178,9 +178,7 @@ async function installClaudeOnly(opts: InstallOptions): Promise<InstallResult> {
   return result;
 }
 
-function multiTargetOverlapWarnings(
-  targets: readonly AgentToolId[],
-): string[] {
+function multiTargetOverlapWarnings(targets: readonly AgentToolId[]): string[] {
   const set = new Set(targets);
   if (set.size <= 1) return [];
 

@@ -4,7 +4,7 @@ import {
   type ViperRc,
   type ViperRcArtifact,
 } from '@viper-ai/harness';
-import { AGENT_IDS, SKILL_IDS } from '@viper-ai/templates';
+import { AGENT_IDS, SKILL_IDS } from './templates';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { viperDir } from './paths';

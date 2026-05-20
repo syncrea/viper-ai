@@ -14,10 +14,27 @@
       "default": "./dist/index.js"
     }
   },
+  "nx": {
+    "targets": {
+      "copy-template-files": {
+        "dependsOn": [
+          "build"
+        ],
+        "executor": "nx:run-commands",
+        "cache": true,
+        "outputs": [
+          "{projectRoot}/dist/templates/files"
+        ],
+        "options": {
+          "command": "cp -r src/templates/files dist/templates/files",
+          "cwd": "libs/core"
+        }
+      }
+    }
+  },
   "dependencies": {
     "@viper-ai/harness": "*",
     "@viper-ai/schema": "*",
-    "@viper-ai/templates": "*",
     "tslib": "^2.3.0",
     "yaml": "^2.9.0"
   }

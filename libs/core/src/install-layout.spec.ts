@@ -1,7 +1,7 @@
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { AGENT_IDS, SKILL_IDS } from '@viper-ai/templates';
+import { AGENT_IDS, SKILL_IDS } from './templates';
 import { installViper } from './install';
 
 const LAYOUT_PATHS = [

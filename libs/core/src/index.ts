@@ -19,3 +19,4 @@ export * from './search-tasks';
 export * from './summarize';
 export * from './uninstall';
 export * from './validate';
+export * from './templates';

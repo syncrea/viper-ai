@@ -7,7 +7,7 @@ import {
   type IdeaFileContext,
 } from '@viper-ai/core';
 import { PHASES, type Phase } from '@viper-ai/schema';
-import { TEMPLATES, loadTemplate } from '@viper-ai/templates';
+import { TEMPLATES, loadTemplate } from '@viper-ai/core';
 import {
   Alert,
   Box,
