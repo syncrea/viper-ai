@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "viper": {
-      "command": "/home/gion/.local/share/pnpm/viper-mcp",
+      "command": "viper-mcp",
       "args": []
     }
   }
