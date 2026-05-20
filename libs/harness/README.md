@@ -59,22 +59,22 @@ For full VIPER Execute (JSONL events + merge), use a target that ships MCP and s
 
 Agent tools do not use isolated namespaces. A multi-target `viper init` must avoid writing the same skill ID to every path each tool can read.
 
-| Situation | Behavior |
-| --------- | -------- |
-| `claude-code` + `cursor` only | Skills once under `.agents/skills/`; Cursor skips `.cursor/skills/`; Claude still gets `.claude/skills/` (Claude’s native tree). |
-| `pi` or `opencode` also selected | **No** `.agents/skills/` compat layer — Pi and OpenCode already index that tree and would report skill collisions. Each tool gets its own skill directory. |
-| Claude in a git subfolder | Claude walks up to the repo root and loads **every** `.claude/skills/` on the path. Installing into `tmp/` while the parent repo already has VIPER skills can look like “duplicates” in the UI. |
-| OpenCode slash commands | OpenCode loads skills via the **skill tool** (and `/skills` in the TUI). `/viper` style commands need separate `.opencode/commands/<name>.md` files — not generated in v1. |
-| Pi startup “skill conflicts” | Harmless when `.agents/skills/` was present; compat is now omitted whenever Pi is a target. The “No models available” line is unrelated to VIPER (Pi provider login). |
+| Situation                        | Behavior                                                                                                                                                                                        |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude-code` + `cursor` only    | Skills once under `.agents/skills/`; Cursor skips `.cursor/skills/`; Claude still gets `.claude/skills/` (Claude’s native tree).                                                                |
+| `pi` or `opencode` also selected | **No** `.agents/skills/` compat layer — Pi and OpenCode already index that tree and would report skill collisions. Each tool gets its own skill directory.                                      |
+| Claude in a git subfolder        | Claude walks up to the repo root and loads **every** `.claude/skills/` on the path. Installing into `tmp/` while the parent repo already has VIPER skills can look like “duplicates” in the UI. |
+| OpenCode slash commands          | OpenCode loads skills via the **skill tool** (and `/skills` in the TUI). `/viper` style commands need separate `.opencode/commands/<name>.md` files — not generated in v1.                      |
+| Pi startup “skill conflicts”     | Harmless when `.agents/skills/` was present; compat is now omitted whenever Pi is a target. The “No models available” line is unrelated to VIPER (Pi provider login).                           |
 
 ## Building, packaging, and tests
 
 ```bash
 npx nx build @viper-ai/harness
 npx nx test @viper-ai/harness
-npm run package:harness          # assembles dist/publish-harness/
+npx nx run @viper-ai/templates:copy-template-files   # before publish
 ```
 
-The `package:harness` script (or `npx nx run @viper-ai/harness:package`) builds the library and writes a npm-publishable tree at `dist/publish-harness/`. The synthesized package exports schemas, all four transformers, and types usable without the CLI.
+Publish with `npx nx release publish` (project `@viper-ai/harness`). Runtime dependency: `@viper-ai/templates` (install `copy-template-files` output in `libs/templates/dist/files` via the templates package).
 
 Conformance specs under `src/transformers/*.conformance.spec.ts` compare transformer output to checked-in golden trees in `src/transformers/__golden__/`.

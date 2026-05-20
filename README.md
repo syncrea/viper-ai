@@ -57,35 +57,40 @@ Early pre-release on npm (`@viper-ai/cli`). The CLI, MCP server, all 12 MCP tool
 ## Install
 
 ```bash
-npm i -g @viper-ai/cli
+npm i -g @viper-ai/cli @viper-ai/mcp
 viper init
 ```
 
-This puts two bins on your `PATH`:
+| Package         | Bin         | Purpose                                                             |
+| --------------- | ----------- | ------------------------------------------------------------------- |
+| `@viper-ai/cli` | `viper`     | `init`, `new`, `list`, `status`, `validate`, `migrate`, `uninstall` |
+| `@viper-ai/mcp` | `viper-mcp` | MCP stdio server (also spawnable via `npx`; see below)              |
 
-| Bin         | Purpose                                                                      |
-| ----------- | ---------------------------------------------------------------------------- |
-| `viper`     | The CLI: `init`, `new`, `list`, `status`, `validate`, `migrate`, `uninstall` |
-| `viper-mcp` | The MCP stdio server. Claude Code spawns this via `.mcp.json`                |
+**Without global install**, `viper init` writes `.mcp.json` to run MCP via:
 
-**On `npx`**: the package has two bins (`viper`, `viper-mcp`), and npx can't auto-resolve which one to run when the unscoped package name (`cli`) doesn't match either. So `npx @viper-ai/cli viper init` fails with `could not determine executable to run`. Use:
-
-```bash
-npx -y -p @viper-ai/cli viper init
+```json
+"command": "npx",
+"args": ["-y", "@viper-ai/mcp", "viper-mcp"]
 ```
 
-The `-p` (= `--package`) is the workaround. That said, **global install is the recommended path** — the MCP integration writes `command: "viper-mcp"` into `.mcp.json`, which assumes `viper-mcp` is on `PATH`. A one-off `npx` install won't satisfy that.
+For one-off CLI use:
+
+```bash
+npx -y @viper-ai/cli viper init
+```
 
 ### Local dev (hacking on VIPER itself)
+
+See [docs/LOCAL_DEV.md](./docs/LOCAL_DEV.md). Quick path — publish-shaped bins on your `PATH`:
 
 ```bash
 git clone https://github.com/syncrea/viper-ai.git && cd viper-ai
 npm install
 npm run package
-cd dist/publish && npm link
+npm run link:cli && npm run link:mcp
 ```
 
-`npm run package` rebuilds the publishable bundle at `dist/publish/`; `npm link` puts the linked bins on your PATH. Subsequent `npm run package` runs refresh the linked bins in place.
+`npm run package` rebuilds bundled `apps/viper-cli/dist` and `apps/viper-mcp/dist`; link scripts register global `viper` and `viper-mcp`.
 
 ---
 
@@ -263,13 +268,13 @@ viper-cli/
 │   ├── templates/     # bundled .md content + loader (CJS)
 │   └── tui/           # React (wolf-tui) wizards — init, new, list, status (ESM)
 ├── tools/
-│   └── package.mjs    # esbuild bundle → dist/publish/ for npm link / npm publish
+│   └── package-app.mjs # bundle apps/*/dist for npm link / publish
 └── docs/
     ├── high-level-plan.md
     └── implementation-plan.md
 ```
 
-CJS libs use `@nx/node:lib` and require no `.js` extensions on internal imports. The ESM TUI lib uses `@nx/react:lib --bundler=none` and imports with `.js` (Node ESM rule). At publish time `tools/package.mjs` bundles both apps via esbuild into a single CJS file each, with React + `@wolf-tui/*` kept external (native addon resolution needs real Node module resolution).
+CJS libs use `@nx/node:lib` and require no `.js` extensions on internal imports. The ESM TUI lib uses `@nx/react:lib --bundler=none` and imports with `.js` (Node ESM rule). `tools/package-app.mjs` bundles each app to `apps/*/dist/main.js` for publish, with React + `@wolf-tui/*` external on the CLI only.
 
 ---
 
@@ -284,7 +289,7 @@ npx nx format && npx nx run-many -t lint,test,build
 To exercise everything end-to-end:
 
 ```bash
-npm run package           # rebuilds dist/publish
+npm run package           # rebuilds apps/*/dist publish trees
 cd /tmp && rm -rf demo && mkdir demo && cd demo && git init -q
 viper init --non-interactive
 viper new add-streaming --non-interactive
@@ -319,7 +324,7 @@ To smoke-test the MCP server:
 - `apps/viper-mcp` — 11 MCP tools
 - Phase skills (`viper`, `viper-1-vision`, `viper-2-investigate`, `viper-3-plan`, `viper-4-execute`, `viper-5-review`) and subagents (`viper-ideator`, `viper-investigator`, `viper-executor`)
 - `libs/tui` — wolf-tui-react wizards for `init`, `new`, `list`, `status`
-- Publishing pipeline — `npm run package` → `dist/publish/` ready for `npm link` or `npm publish`
+- Publishing pipeline — `npm run package` → `apps/viper-cli/dist` + `apps/viper-mcp/dist`; `nx release publish`
 
 🚧 TODO
 

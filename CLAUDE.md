@@ -29,7 +29,7 @@ libs/
   templates/          # bundled .md content for skills/agents/hooks/phases + loader
   tui/                # React wizards via @wolf-tui/react (ESM, the lone exception)
 tools/
-  package.mjs         # esbuild bundle pipeline → dist/publish/
+  package-app.mjs     # bundle CLI/MCP → apps/*/dist for npm link / publish
 docs/
   guidelines/
     typescript.md     # TypeScript coding standards — read before writing TS
@@ -82,28 +82,24 @@ If a workspace-out-of-sync warning appears, `echo y | npx nx sync` to apply TS p
 
 ## Build & publish flow
 
-The CLI and MCP server are not directly runnable as built — they're consumed via `tools/package.mjs`, which:
+Two npm packages: **`@viper-ai/cli`** (`viper`) and **`@viper-ai/mcp`** (`viper-mcp`). Plus **`@viper-ai/harness`** and **`@viper-ai/templates`** for library consumers.
 
-1. Bundles `apps/viper-cli/src/main.ts` → `dist/publish/dist/cli.js` (CJS, single file)
-2. Bundles `apps/viper-mcp/src/main.ts` → `dist/publish/dist/mcp.js`
-3. Copies `libs/templates/src/files/` → `dist/publish/templates/`
-4. Synthesizes `dist/publish/package.json` with `name: @syncrea/viper-cli`, the two bins, and runtime deps (`react`, `@wolf-tui/react`)
+Each app has an Nx **`package`** target (`tools/package-app.mjs`) that:
 
-Run it with:
-
-```bash
-npm run package
-```
-
-After the first time, link globally:
+1. esbuild-bundles `src/main.ts` → `apps/<app>/dist/main.js` (CJS + shebang)
+2. Copies `libs/templates/src/files/` → `apps/<app>/dist/templates/`
+3. Writes a publishable `package.json` in that dist folder
 
 ```bash
-cd dist/publish && npm link
+npm run package              # both apps
+npm run link:cli && npm run link:mcp
+npm run release              # version bump + package (skip npm)
+npm run release:publish      # nx release publish
 ```
 
-Subsequent rebuilds (`npm run package` in the repo root) refresh the linked bins in place — no re-link needed.
+**`nx serve`** uses unbundled `build` output for fast dev. See [docs/LOCAL_DEV.md](./docs/LOCAL_DEV.md).
 
-**Why `react` + `@wolf-tui/*` are external:** `@wolf-tui/core` uses `createRequire(import.meta.url)` to load a native Taffy layout addon. esbuild's ESM→CJS conversion can't translate `import.meta.url` correctly, so we keep these packages external and let Node's real module resolution handle them. The synthesized `dist/publish/package.json` lists them as `dependencies` so a real `npm install @syncrea/viper-cli` pulls them in.
+**Why `react` + `@wolf-tui/*` are external on the CLI bundle:** `@wolf-tui/core` uses `createRequire(import.meta.url)` for a native Taffy addon; bundling breaks path resolution. They are runtime `dependencies` of `@viper-ai/cli`.
 
 ---
 
@@ -157,7 +153,7 @@ npx nx run-many -t test
 
 If you add a new lib via `@nx/node:lib`, the Jest config doesn't include `passWithNoTests`. Add it to `libs/<name>/jest.config.cts` (one line in the `module.exports`) so the run-many chain doesn't fail when the lib has no tests yet.
 
-For MCP integration tests, the pattern in `tools/mcp-client.py` shows how to drive a real `viper-mcp` subprocess via JSON-RPC over stdio. Spawn → send `initialize` → notify `initialized` → call tools sequentially.
+MCP smoke test: `apps/viper-mcp/src/integration.spec.ts` (stdio client against packaged `main.js`). See [docs/LOCAL_DEV.md](./docs/LOCAL_DEV.md).
 
 ---
 
@@ -190,7 +186,7 @@ If you discover a new convention that future sessions need, add a memory file th
 
 ## Debugging tips
 
-- **TUI errors blow up before first paint**: usually `import.meta.url` chain issues from bundled ESM. Either externalize the offending package in `tools/package.mjs` or check `tools/package.mjs`'s existing external list for the pattern.
+- **TUI errors blow up before first paint**: usually `import.meta.url` chain issues from bundled ESM. Check `tools/package-app.mjs` CLI `externals` list.
 - **`viper: <error message>`** without a stack: set `VIPER_DEBUG=1` to print the full stack from `main()`'s catch handler.
 - **Workspace out of sync**: `echo y | npx nx sync` after lib dependency changes.
 - **`@nx/dependency-checks` failure**: a `package.json` references a package that's not listed as a dependency. Add it.

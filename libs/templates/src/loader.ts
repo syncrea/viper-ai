@@ -9,7 +9,7 @@ import * as path from 'node:path';
  *   1. `VIPER_TEMPLATES_DIR` env var (explicit override).
  *   2. `<this-module>/files/`        — workspace source layout.
  *   3. `<this-module>/../files/`     — compiled lib (built dist alongside source files).
- *   4. `<this-module>/../templates/` — published-package layout (dist/publish/dist + dist/publish/templates).
+ *   4. `<this-module>/../templates/` — published app layout (bundled main.js + sibling templates/).
  */
 let cachedRoot: string | undefined;
 
