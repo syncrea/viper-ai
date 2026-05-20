@@ -1,6 +1,6 @@
 {
   "name": "@viper-ai/templates",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "VIPER skill, agent, hook, and MCP templates",
   "main": "./dist/index.js",
   "files": [
