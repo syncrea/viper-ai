@@ -1,3 +1,13 @@
+## 0.2.1 (2026-05-20)
+
+### 🩹 Fixes
+
+- **cli:** resolve template root for published viper init ([714bd32](https://github.com/syncrea/viper-ai/commit/714bd32))
+
+### ❤️ Thank You
+
+- Gion Kunz @gionkunz
+
 ## 0.2.0 (2026-05-20)
 
 ### 🚀 Features
