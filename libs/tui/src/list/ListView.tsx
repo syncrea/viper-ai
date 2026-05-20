@@ -81,7 +81,7 @@ export const ListView: React.FC<ListViewProps> = ({ ctx, onDone }) => {
   if (ideas.length === 0) {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <StatusMessage variant="info">
           No ideas yet. Try `viper new &lt;slug&gt;` to create one.
         </StatusMessage>
@@ -93,7 +93,7 @@ export const ListView: React.FC<ListViewProps> = ({ ctx, onDone }) => {
   const rows = ideas.map(rowFromSummary);
   return (
     <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-      <Banner compact />
+      <Banner />
       <Text style={{ fontWeight: 'bold' }}>
         Ideas under .viper/ ({ideas.length})
       </Text>

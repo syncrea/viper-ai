@@ -99,7 +99,7 @@ export const StatusView: React.FC<StatusViewProps> = ({ ctx, onDone }) => {
 
   return (
     <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-      <Banner compact />
+      <Banner />
       <Text style={{ fontWeight: 'bold' }}>{detail.dirName}</Text>
       <Text style={{ color: 'gray' }}>{detail.path}</Text>
 

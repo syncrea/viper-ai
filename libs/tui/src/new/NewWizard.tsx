@@ -122,7 +122,7 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
   if (step === 'slug') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Text style={{ fontWeight: 'bold' }}>New idea</Text>
         <Text style={{ color: 'gray' }}>
           Enter a slug. Letters, digits, hyphens. e.g. add-streaming
@@ -142,7 +142,7 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
   if (step === 'phases') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Text style={{ fontWeight: 'bold' }}>Phases to scaffold</Text>
         <Text style={{ color: 'gray' }}>
           Investigate → Plan → Execute → Review are required. Vision is optional
@@ -171,7 +171,7 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
   if (step === 'author') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Text style={{ fontWeight: 'bold' }}>Author</Text>
         <Text style={{ color: 'gray' }}>
           Pre-filled from `git config user.email`. Edit if needed; enter
@@ -191,7 +191,7 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
   if (step === 'confirm') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Text style={{ fontWeight: 'bold' }}>Ready to create</Text>
         <Text>
           slug: <Text style={{ color: 'green' }}>{slug}</Text>
@@ -219,7 +219,7 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
   if (step === 'creating') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Spinner type="dots" label={`Creating ${slug}…`} />
       </Box>
     );
@@ -233,7 +233,7 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
   if (error) {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Alert variant="error" title="Create failed">
           {error}
         </Alert>
@@ -251,7 +251,7 @@ export const NewWizard: React.FC<NewWizardProps> = ({ ctx, onDone }) => {
   const created = result!;
   return (
     <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-      <Banner compact />
+      <Banner />
       <Alert variant="success" title="Idea created">
         {created.dirName}
       </Alert>

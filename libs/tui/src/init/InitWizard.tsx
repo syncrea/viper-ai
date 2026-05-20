@@ -121,7 +121,7 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
   if (step === 'targets') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Text style={{ fontWeight: 'bold' }}>Agent tools to install</Text>
         <Text style={{ color: 'gray' }}>
           All VIPER skills and subagents are included · space toggles · enter
@@ -150,7 +150,7 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
   if (step === 'hooks') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Text style={{ fontWeight: 'bold' }}>PostToolUse validation hook</Text>
         <Text style={{ color: 'gray' }}>
           Runs `viper validate` after edits to a doc under .viper/ (Claude Code
@@ -170,7 +170,7 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
   if (step === 'confirm') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Text style={{ fontWeight: 'bold' }}>Ready to install</Text>
         <Text>
           Targets: <Text style={{ color: 'green' }}>{targets.join(', ')}</Text>,
@@ -193,7 +193,7 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
   if (step === 'install') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Spinner type="dots" label="Installing VIPER..." />
       </Box>
     );
@@ -207,7 +207,7 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
   if (installError) {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
+        <Banner />
         <Alert variant="error" title="Install failed">
           {installError}
         </Alert>
@@ -225,7 +225,7 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
   const result = installResult!;
   return (
     <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-      <Banner compact />
+      <Banner />
       <Alert variant="success" title="VIPER installed">
         {`${result.created.length} created · ${result.merged.length} merged · ${result.skipped.length} skipped · ${result.warnings.length} warnings`}
       </Alert>
