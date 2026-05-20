@@ -14,7 +14,8 @@ You may write files (only `investigation.md`), spawn subagents for independent s
 ## Boot sequence
 
 1. **Probe MCP**: call `mcp__viper__ping`. On success, prefer MCP tools (`mcp__viper__*`). On failure, shell out to `viper`.
-2. **Locate the idea.** If the user invoked the skill with a slug or number, use it. Otherwise call `mcp__viper__list_ideas` and ask via `AskUserQuestion` which idea to investigate (max 4 options). If no ideas exist, call `mcp__viper__create_idea` with `phases: ["investigation", "plan", "execution", "review"]` (Vision omitted) and use the returned slug.
+2. **Locate the idea.** If the user invoked the skill with a slug or number, use it. Otherwise call `mcp__viper__list_ideas` (or `viper list`) and ask via `AskUserQuestion` which idea to investigate (max 4 options). If no ideas exist, call `mcp__viper__create_idea` with `phases: ["investigation", "plan", "execution", "review"]` (Vision omitted) and use the returned slug.
+   - **Resolve `dirName` (required).** Idea directories are always numbered: `.viper/NNN-<slug>/` (e.g. `001-multi-agent-harness`). The bare slug (`multi-agent-harness`) is **not** a valid path. Get `dirName` from `viper list` / MCP list output, from the `idea:` frontmatter field in phase docs, or from the path printed by `viper new`. Never guess or strip the numeric prefix.
 3. **Check Vision status** via `mcp__viper__get_phase` for `vision`:
    - **`vision.status` is `complete`** — normal path. Read `vision.md` as upstream context.
    - **`vision.md` exists but status is not `complete`** — ask via `AskUserQuestion` with header "Vision incomplete":
@@ -64,7 +65,8 @@ Pass each investigator:
 
 - The direction (vision summary if Vision ran; otherwise the user's prompt / your distilled problem statement)
 - The single concrete question to investigate
-- Hard rules: investigators may write **only** inside `.viper/<idea>/spikes/<question-slug>/` (throwaway experiments) — no edits to the real codebase. Return structured markdown (Answer / Evidence / Open follow-ups).
+- **`dirName`** — the full idea directory name including numeric prefix (e.g. `001-multi-agent-harness`). Spikes go under `.viper/<dirName>/spikes/<question-slug>/`, **never** `.viper/<slug-without-prefix>/`.
+- Hard rules: investigators may write **only** inside `.viper/<dirName>/spikes/<question-slug>/` (throwaway experiments) — no edits to the real codebase. Return structured markdown (Answer / Evidence / Open follow-ups).
 - **Spike permission**: if the question is technical and cheap to verify by running code (e.g. "does library X handle case Y", "what's the actual shape of API response Z"), encourage the investigator to build a 20-line spike under its spikes/ subdir, run it, and quote the result as evidence. Spikes are stronger than speculation.
 
 Independent means the answers don't depend on each other. If question B is "what does question A imply for our design?" — don't parallelize; sequence them.
@@ -145,6 +147,6 @@ Refresh the `updated` timestamp in frontmatter. Leave `status: draft`.
 - **You may write only `investigation.md`.** No code changes, no doc changes outside the idea dir.
 - **Spawn subagents for parallel sub-questions.** Don't serialize work that can fan out.
 - **Never assume.** When in doubt, ask via `AskUserQuestion` or spawn an investigator. Recording an uncertainty as a Risk is also fine — but don't paper over it.
-- **Spikes beat speculation.** If a question has a cheap empirical answer (a 20-line script, a single API call, a tiny test), prefer asking an investigator to run a spike over reasoning about it. Spikes live under `.viper/<idea>/spikes/` (gitignored) and are throwaway by design.
+- **Spikes beat speculation.** If a question has a cheap empirical answer (a 20-line script, a single API call, a tiny test), prefer asking an investigator to run a spike over reasoning about it. Spikes live under `.viper/<dirName>/spikes/` (gitignored) and are throwaway by design. Always pass the full `dirName` (e.g. `001-foo`), not the bare slug.
 - **Always run Step 5.** The cross-pollination / depth check is non-optional, even if Step 4 seemed conclusive.
 - **Vocabulary is mandatory.** Even one entry. If you can't write a single Vocabulary entry, the investigation didn't surface enough.

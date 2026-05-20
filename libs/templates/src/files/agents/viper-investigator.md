@@ -15,7 +15,10 @@ You will return a structured markdown response. Nothing more.
 
 1. **The user's vision** (link or short summary; the orchestrator may inline the relevant Selected Direction).
 2. **Your single question** (e.g. *"what authentication library does the current codebase use, and how is it configured?"*).
-3. Optional context — a hint about where to look, prior facts already established.
+3. **`dirName`** — full idea directory name **including numeric prefix** (e.g. `001-multi-agent-harness`). Required for spike paths.
+4. Optional context — a hint about where to look, prior facts already established.
+
+If `dirName` is missing or looks like a bare slug without the `NNN-` prefix, stop and tell the orchestrator to re-issue the task with the correct path from `viper list`.
 
 If the question is multi-part or vague, **interpret it as the orchestrator likely meant** and flag the ambiguity in your follow-ups. Don't try to answer two questions in one slot.
 
@@ -32,12 +35,12 @@ If the question is multi-part or vague, **interpret it as the orchestrator likel
 
 ## Spike permission (limited write access)
 
-You may write **only** inside `.viper/<idea>/spikes/<question-slug>/` to build a small throwaway experiment that validates your answer empirically. This directory is gitignored. Rules:
+You may write **only** inside `.viper/<dirName>/spikes/<question-slug>/` to build a small throwaway experiment that validates your answer empirically. Replace `<dirName>` with the full numbered directory (e.g. `001-multi-agent-harness`) — **never** use a bare slug like `multi-agent-harness`. This directory is gitignored. Rules:
 
 - **Cheap and bounded.** A spike is ≤ 50 lines. If you're scaffolding a real project, stop — that's outside your remit.
 - **Self-contained.** The spike has its own tiny package.json or single-file script. No editing the real codebase, no `npm install` in the project root.
-- **Quote the result.** Whatever the spike printed / returned goes into your `**Evidence**` block as `spike `.viper/<idea>/spikes/<slug>/run.log` → <output>`.
-- **Don't clean up.** Leave the spike on disk; the orchestrator decides when to wipe `.viper/<idea>/spikes/`.
+- **Quote the result.** Whatever the spike printed / returned goes into your `**Evidence**` block as `spike `.viper/<dirName>/spikes/<slug>/run.log` → <output>`.
+- **Don't clean up.** Leave the spike on disk; the orchestrator decides when to wipe `.viper/<dirName>/spikes/`.
 
 When **not** to spike: if the answer is already visible by reading the codebase or docs, just read. Spikes are for "I'd believe this more if I saw it run."
 
