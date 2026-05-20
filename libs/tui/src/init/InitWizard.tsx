@@ -1,11 +1,5 @@
 import { installViper, type InstallResult } from '@viper-ai/core';
 import {
-  AGENT_IDS,
-  SKILL_IDS,
-  type AgentId,
-  type SkillId,
-} from '@viper-ai/templates';
-import {
   Alert,
   Box,
   ConfirmInput,
@@ -20,10 +14,11 @@ import React, { useEffect, useState } from 'react';
 import { Banner } from '../shared/Banner.js';
 import type { TuiContext, TuiResult } from '../types.js';
 
+type AgentToolId = 'claude-code' | 'cursor' | 'opencode' | 'pi';
+
 type Step =
   | 'banner'
-  | 'skills'
-  | 'agents'
+  | 'targets'
   | 'hooks'
   | 'confirm'
   | 'install'
@@ -37,6 +32,15 @@ interface InitWizardProps {
   onDone?: (result: TuiResult) => void;
 }
 
+const DEFAULT_TARGETS: AgentToolId[] = ['claude-code'];
+
+const TARGET_OPTIONS: Array<{ label: string; value: AgentToolId }> = [
+  { label: 'Claude Code', value: 'claude-code' },
+  { label: 'Cursor', value: 'cursor' },
+  { label: 'OpenCode', value: 'opencode' },
+  { label: 'Pi', value: 'pi' },
+];
+
 const HOOK_OPTIONS: Array<{ label: string; value: HookChoice }> = [
   { label: 'No hook (recommended for first try)', value: 'none' },
   {
@@ -46,14 +50,11 @@ const HOOK_OPTIONS: Array<{ label: string; value: HookChoice }> = [
   { label: 'Strict — block on errors', value: 'strict' },
 ];
 
-const SKILL_OPTIONS = SKILL_IDS.map((id) => ({ label: id, value: id }));
-const AGENT_OPTIONS = AGENT_IDS.map((id) => ({ label: id, value: id }));
-
 export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
   const { exit } = useApp();
   const [step, setStep] = useState<Step>('banner');
-  const [skills, setSkills] = useState<SkillId[]>([...SKILL_IDS]);
-  const [agents, setAgents] = useState<AgentId[]>([...AGENT_IDS]);
+  const [targets, setTargets] = useState<AgentToolId[]>([...DEFAULT_TARGETS]);
+  const [targetError, setTargetError] = useState<string | null>(null);
   const [hooks, setHooks] = useState<HookChoice>('none');
   const [installResult, setInstallResult] = useState<InstallResult | null>(
     null,
@@ -62,7 +63,7 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
 
   useEffect(() => {
     if (step !== 'banner') return;
-    const t = setTimeout(() => setStep('skills'), 2200);
+    const t = setTimeout(() => setStep('targets'), 2200);
     return () => clearTimeout(t);
   }, [step]);
 
@@ -73,8 +74,7 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
       try {
         const result = await installViper({
           root: ctx.cwd,
-          skills,
-          agents,
+          targets,
           withHooks: hooks !== 'none',
           strictHooks: hooks === 'strict',
         });
@@ -92,7 +92,7 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
     return () => {
       cancelled = true;
     };
-  }, [step, ctx.cwd, skills, agents, hooks]);
+  }, [step, ctx.cwd, targets, hooks]);
 
   const finish = (exitCode: number, message?: string) => {
     if (onDone) onDone({ exitCode, message });
@@ -118,38 +118,31 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
     );
   }
 
-  if (step === 'skills') {
+  if (step === 'targets') {
     return (
       <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
         <Banner compact />
-        <Text style={{ fontWeight: 'bold' }}>Skills to install</Text>
-        <Text style={{ color: 'gray' }}>space toggles · enter confirms</Text>
+        <Text style={{ fontWeight: 'bold' }}>Agent tools to install</Text>
+        <Text style={{ color: 'gray' }}>
+          All VIPER skills and subagents are included · space toggles · enter
+          confirms
+        </Text>
         <MultiSelect
-          options={SKILL_OPTIONS}
-          defaultValue={[...SKILL_IDS]}
+          options={TARGET_OPTIONS}
+          defaultValue={[...DEFAULT_TARGETS]}
           onSubmit={(picked: string[]) => {
-            setSkills(picked as SkillId[]);
-            setStep('agents');
-          }}
-        />
-      </Box>
-    );
-  }
-
-  if (step === 'agents') {
-    return (
-      <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
-        <Banner compact />
-        <Text style={{ fontWeight: 'bold' }}>Subagents to install</Text>
-        <Text style={{ color: 'gray' }}>space toggles · enter confirms</Text>
-        <MultiSelect
-          options={AGENT_OPTIONS}
-          defaultValue={[...AGENT_IDS]}
-          onSubmit={(picked: string[]) => {
-            setAgents(picked as AgentId[]);
+            if (picked.length === 0) {
+              setTargetError('Select at least one agent tool');
+              return;
+            }
+            setTargetError(null);
+            setTargets(picked as AgentToolId[]);
             setStep('hooks');
           }}
         />
+        {targetError ? (
+          <Text style={{ color: 'red' }}>{targetError}</Text>
+        ) : null}
       </Box>
     );
   }
@@ -160,7 +153,8 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
         <Banner compact />
         <Text style={{ fontWeight: 'bold' }}>PostToolUse validation hook</Text>
         <Text style={{ color: 'gray' }}>
-          Runs `viper validate` after Claude Code edits a doc under .viper/.
+          Runs `viper validate` after edits to a doc under .viper/ (Claude Code
+          and Cursor).
         </Text>
         <Select
           options={HOOK_OPTIONS}
@@ -179,9 +173,8 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
         <Banner compact />
         <Text style={{ fontWeight: 'bold' }}>Ready to install</Text>
         <Text>
-          <Text style={{ color: 'green' }}>{skills.length}</Text> skills,{' '}
-          <Text style={{ color: 'green' }}>{agents.length}</Text> agents, hook:{' '}
-          <Text style={{ color: 'green' }}>{hooks}</Text>
+          Targets: <Text style={{ color: 'green' }}>{targets.join(', ')}</Text>,
+          hook: <Text style={{ color: 'green' }}>{hooks}</Text>
         </Text>
         <Box>
           <Text>Proceed? </Text>
@@ -246,8 +239,8 @@ export const InitWizard: React.FC<InitWizardProps> = ({ ctx, onDone }) => {
         </Box>
       )}
       <Text style={{ color: 'gray' }}>
-        Next: try `/viper-1-vision` in Claude Code, or `viper new &lt;slug&gt;
-        --non-interactive`.
+        Next: try `/viper-1-vision` in your agent tool, or `viper new
+        &lt;slug&gt; --non-interactive`.
       </Text>
     </Box>
   );

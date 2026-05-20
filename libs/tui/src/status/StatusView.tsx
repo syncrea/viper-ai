@@ -1,4 +1,9 @@
-import { findIdea, getIdeaDetail, type IdeaDetail } from '@viper-ai/core';
+import {
+  findIdea,
+  getIdeaDetail,
+  taskProgressPhase,
+  type IdeaDetail,
+} from '@viper-ai/core';
 import { PHASES, type Phase } from '@viper-ai/schema';
 import {
   Alert,
@@ -90,6 +95,8 @@ export const StatusView: React.FC<StatusViewProps> = ({ ctx, onDone }) => {
     );
   }
 
+  const progressPhase = taskProgressPhase(detail);
+
   return (
     <Box style={{ flexDirection: 'column', padding: 1, gap: 1 }}>
       <Banner compact />
@@ -108,7 +115,9 @@ export const StatusView: React.FC<StatusViewProps> = ({ ctx, onDone }) => {
             );
           }
           const showProgress =
-            phase === 'plan' && p.taskTotal !== undefined && p.taskTotal > 0;
+            phase === progressPhase &&
+            p.taskTotal !== undefined &&
+            p.taskTotal > 0;
           const pct = showProgress
             ? Math.round(((p.taskDone ?? 0) / (p.taskTotal as number)) * 100)
             : 0;
