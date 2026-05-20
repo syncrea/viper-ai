@@ -82,7 +82,7 @@ If a workspace-out-of-sync warning appears, `echo y | npx nx sync` to apply TS p
 
 ## Build & publish flow
 
-Four npm packages: **`@viper-ai/cli`**, **`@viper-ai/mcp`** (bundled under `apps/*/dist/`), **`@viper-ai/harness`** (VHF schemas/transformers only), and **`@viper-ai/templates`** (VIPER markdown + `loadViperBundle()`; depends on harness). CLI/MCP wire templates → harness via `@viper-ai/core`.
+Three published npm packages: **`@viper-ai/cli`**, **`@viper-ai/mcp`** (bundled under `apps/*/dist/`, include `templates/`), and **`@viper-ai/harness`** (VHF only). **`@viper-ai/templates`** is workspace-only; CLI/MCP load it via `@viper-ai/core` at build time.
 
 Each app has an Nx **`package`** target (`tools/package-app.mjs`) that:
 

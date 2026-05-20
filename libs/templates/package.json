@@ -1,7 +1,8 @@
 {
   "name": "@viper-ai/templates",
   "version": "0.2.0",
-  "description": "VIPER skill, agent, hook, and MCP templates",
+  "private": true,
+  "description": "VIPER skill, agent, hook, and MCP templates (workspace-only; shipped via CLI/MCP bundles)",
   "main": "./dist/index.js",
   "files": [
     "dist",
@@ -13,9 +14,6 @@
     "directory": "libs/templates"
   },
   "license": "MIT",
-  "publishConfig": {
-    "access": "public"
-  },
   "engines": {
     "node": ">=20"
   },
@@ -33,14 +31,6 @@
         "options": {
           "command": "cp -r src/files dist/files",
           "cwd": "libs/templates"
-        }
-      },
-      "nx-release-publish": {
-        "dependsOn": [
-          "copy-template-files"
-        ],
-        "options": {
-          "packageRoot": "libs/templates"
         }
       }
     }

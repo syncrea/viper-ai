@@ -13,6 +13,8 @@
     "link:templates": "npm link libs/templates",
     "link:harness": "npm link libs/harness",
     "link:libs": "npm run link:templates && npm run link:harness",
+    "publish": "npm run package && node tools/publish-all.mjs",
+    "publish:only": "node tools/publish-all.mjs",
     "release": "nx release --skip-publish",
     "release:publish": "nx release publish"
   },

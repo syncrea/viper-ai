@@ -53,23 +53,30 @@ npx nx test @viper-ai/viper-mcp --testPathPattern=integration
 
 Spawns the packaged `main.js`, runs MCP `initialize` + `tools/list`.
 
-### Harness + templates (VHF libraries)
+### Harness (VHF library) and templates (workspace-only)
 
-Publish roots are the **library project folders**, not `apps/*/dist`:
-
-| Package | Publish folder | What gets shipped |
-|---------|----------------|-------------------|
-| `@viper-ai/harness` | `libs/harness/` | `dist/` + `README.md` (VHF only — no template markdown) |
-| `@viper-ai/templates` | `libs/templates/` | `dist/` + `dist/files/`; depends on harness; exports `loadViperBundle()` |
+| Artifact | Location | Published to npm? |
+|----------|----------|-------------------|
+| `@viper-ai/harness` | `libs/harness/` | Yes |
+| VIPER templates | `libs/templates/src/files/` | No — copied into `apps/*/dist/templates/` by `package-app.mjs` |
+| `@viper-ai/cli` / `@viper-ai/mcp` | `apps/*/dist/` | Yes |
 
 ```bash
-npm run package:libs     # build + copy template markdown into libs/templates/dist/files
-npm run link:libs        # npm link both for local adoption in another repo
+npm run package:libs     # build harness + copy templates for monorepo consumers
+npm run link:harness     # test harness alone in another repo
 ```
 
-Consumer install: `npm install @viper-ai/harness` for VHF; add `@viper-ai/templates` only if you want VIPER’s default skills/agents (CLI uses both).
+VIPER markdown ships inside the **CLI and MCP** packages, not as `@viper-ai/templates`.
 
-Publish to registry: `npm run release:publish` (after `npm run release` or CI tag).
+Publish to registry:
+
+```bash
+npm run publish          # package + npm login + publish harness, cli, mcp
+npm run publish:only     # skip rebuild; VIPER_SKIP_LOGIN=1 if already logged in
+npm run release:publish  # nx release publish (CI / after npm run release)
+```
+
+Order: `@viper-ai/harness` → `@viper-ai/cli` → `@viper-ai/mcp`.
 
 ## Release
 
@@ -78,4 +85,4 @@ npm run release          # version + changelog + package dist (skip npm)
 npm run release:publish  # npm publish all release projects
 ```
 
-Release projects: `apps/viper-cli`, `apps/viper-mcp`, `libs/templates`, `libs/harness`.
+Release projects: `apps/viper-cli`, `apps/viper-mcp`, `libs/harness`.

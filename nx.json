@@ -91,12 +91,7 @@
     }
   },
   "release": {
-    "projects": [
-      "apps/viper-cli",
-      "apps/viper-mcp",
-      "libs/templates",
-      "libs/harness"
-    ],
+    "projects": ["apps/viper-cli", "apps/viper-mcp", "libs/harness"],
     "projectsRelationship": "fixed",
     "releaseTagPattern": "v{version}",
     "version": {

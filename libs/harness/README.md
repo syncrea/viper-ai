@@ -72,7 +72,7 @@ Agent tools do not use isolated namespaces. A multi-target `viper init` must avo
 npm install @viper-ai/harness
 ```
 
-Only **`@viper-ai/harness`** is required for VHF schemas and transformers. For the maintained VIPER skill/agent/MCP tree, also install **`@viper-ai/templates`** (used by the `viper` CLI, not a dependency of harness).
+Only **`@viper-ai/harness`** is required for VHF schemas and transformers. VIPER’s default skills/agents ship inside **`@viper-ai/cli`** / **`@viper-ai/mcp`** (via `viper init`), not as a separate templates package.
 
 ```typescript
 import {
@@ -80,9 +80,6 @@ import {
   applyTargetWrites,
   type HarnessArtifact,
 } from '@viper-ai/harness';
-
-// Your artifacts, or load VIPER defaults from @viper-ai/templates:
-// import { loadViperBundle } from '@viper-ai/templates';
 
 const artifacts: HarnessArtifact[] = [/* ... */];
 const writes = getTransformerForTarget('cursor')(artifacts, {
@@ -100,11 +97,11 @@ npm run package:libs    # build harness + copy templates into dist/files
 npx nx test @viper-ai/harness
 ```
 
-**Publish folder:** `libs/harness/` — tarball is `dist/`, `README.md`, and `package.json` only (no template markdown). **`@viper-ai/templates`** is a separate package; it depends on harness for `HarnessArtifact` types and exports `loadViperBundle()` for VIPER defaults.
+**Publish folder:** `libs/harness/` — tarball is `dist/`, `README.md`, and `package.json` only (no VIPER template markdown).
 
 ```bash
-npm run link:libs       # npm link templates, then harness (local adoption)
-npm run release:publish # nx release publish — templates first, then harness
+npm run link:harness      # local adoption in another repo
+npm run release:publish   # nx release publish (with cli + mcp)
 ```
 
 Conformance specs under `src/transformers/*.conformance.spec.ts` compare transformer output to checked-in golden trees in `src/transformers/__golden__/`.
