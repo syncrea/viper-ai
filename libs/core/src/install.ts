@@ -1,15 +1,27 @@
 import {
-  AGENT_IDS,
-  SKILL_IDS,
-  TEMPLATES,
-  readTemplate,
-  type AgentId,
-  type SkillId,
-} from '@viper-ai/templates';
+  agentsCompatSkillWrites,
+  applyTargetWrites,
+  claudeCodeTransformer,
+  getTransformerForTarget,
+  loadViperBundle,
+  shouldEmitAgentsCompatSkills,
+  VIPERRC_FILENAME,
+  ViperRcSchema,
+  type AgentToolId,
+  type ApplyWritesResult,
+  type ViperRcArtifact,
+} from '@viper-ai/harness';
+import type { AgentId, SkillId } from '@viper-ai/templates';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import {
+  dedupeManifestArtifacts,
+  manifestArtifactsFromWrites,
+  relativeTouchedPaths,
+} from './install-manifest';
 import { viperDir } from './paths';
 import { writeState } from './state';
+import { assertTransformersAvailable } from './targets';
 
 export interface InstallOptions {
   root: string;
@@ -26,6 +38,11 @@ export interface InstallOptions {
    * differing `.mcp.json` viper entry. Default: false (skip existing files).
    */
   force?: boolean;
+  /**
+   * Explicit agent tools to install (greenfield multi-target).
+   * Omit for legacy Claude-only default (no `.viperrc.json`).
+   */
+  targets?: AgentToolId[];
 }
 
 export interface InstallResult {
@@ -67,160 +84,25 @@ async function writeFile(
   }
 }
 
-async function installSkills(
+function mergeApplyResult(
+  target: InstallResult,
+  source: ApplyWritesResult,
+): void {
+  target.created.push(...source.created);
+  target.merged.push(...source.merged);
+  target.skipped.push(...source.skipped);
+  target.warnings.push(...source.warnings);
+}
+
+async function installViperState(
   root: string,
-  skills: SkillId[],
   result: InstallResult,
   force: boolean,
 ): Promise<void> {
-  for (const id of skills) {
-    const rel = TEMPLATES.skills[id];
-    const content = await readTemplate(rel);
-    const target = path.join(root, '.claude', 'skills', id, 'SKILL.md');
-    await writeFile(target, content, result, force);
-  }
-}
-
-async function installAgents(
-  root: string,
-  agents: AgentId[],
-  result: InstallResult,
-  force: boolean,
-): Promise<void> {
-  for (const id of agents) {
-    const rel = TEMPLATES.agents[id];
-    const content = await readTemplate(rel);
-    const target = path.join(root, '.claude', 'agents', `${id}.md`);
-    await writeFile(target, content, result, force);
-  }
-}
-
-interface McpServer {
-  command: string;
-  args?: string[];
-  env?: Record<string, string>;
-}
-
-interface McpConfig {
-  mcpServers?: Record<string, McpServer>;
-  [k: string]: unknown;
-}
-
-function sameMcpEntry(a: McpServer | undefined, b: McpServer): boolean {
-  if (!a) return false;
-  return JSON.stringify(a) === JSON.stringify(b);
-}
-
-async function mergeMcp(
-  root: string,
-  force: boolean,
-  result: InstallResult,
-): Promise<void> {
-  const target = path.join(root, '.mcp.json');
-  const template = JSON.parse(
-    await readTemplate(TEMPLATES.mcp.config),
-  ) as McpConfig;
-  const viperEntry = template.mcpServers?.viper;
-  if (!viperEntry) {
-    result.warnings.push(`mcp template missing viper entry`);
-    return;
-  }
-  let existing: McpConfig = {};
-  let isNew = true;
-  if (await pathExists(target)) {
-    isNew = false;
-    try {
-      existing = JSON.parse(await fs.readFile(target, 'utf8')) as McpConfig;
-    } catch (e) {
-      result.warnings.push(
-        `.mcp.json could not be parsed (${(e as Error).message}); leaving it alone`,
-      );
-      return;
-    }
-  }
-  existing.mcpServers ??= {};
-  const current = existing.mcpServers.viper;
-  if (current && !sameMcpEntry(current, viperEntry) && !force) {
-    result.warnings.push(
-      `.mcp.json already has a "viper" server with a different command — pass --force to overwrite`,
-    );
-    return;
-  }
-  existing.mcpServers.viper = viperEntry;
-  await fs.writeFile(target, JSON.stringify(existing, null, 2) + '\n', 'utf8');
-  (isNew ? result.created : result.merged).push(target);
-}
-
-interface HooksFile {
-  hooks?: {
-    PostToolUse?: Array<{
-      matcher?: string;
-      hooks?: Array<{ type: string; command: string }>;
-    }>;
-    [k: string]: unknown;
-  };
-  [k: string]: unknown;
-}
-
-async function mergeHooks(
-  root: string,
-  strict: boolean,
-  result: InstallResult,
-): Promise<void> {
-  const target = path.join(root, '.claude', 'settings.local.json');
-  const raw = await readTemplate(TEMPLATES.hooks.settings);
-  const templateJson = JSON.parse(raw) as HooksFile;
-  const templateBlock = templateJson.hooks?.PostToolUse?.[0];
-  if (!templateBlock?.hooks?.[0]) {
-    result.warnings.push('hooks template malformed; skipping');
-    return;
-  }
-  if (strict) {
-    templateBlock.hooks[0].command = templateBlock.hooks[0].command.replace(
-      / \|\| true$/,
-      '; exit $?',
-    );
-  }
-
-  let existing: HooksFile = {};
-  let isNew = true;
-  if (await pathExists(target)) {
-    isNew = false;
-    try {
-      existing = JSON.parse(await fs.readFile(target, 'utf8')) as HooksFile;
-    } catch (e) {
-      result.warnings.push(
-        `${target} could not be parsed (${(e as Error).message}); leaving it alone`,
-      );
-      return;
-    }
-  }
-
-  existing.hooks ??= {};
-  existing.hooks.PostToolUse ??= [];
-  const block = templateBlock;
-  const matcher = block.matcher;
-  const templateHooks = block.hooks ?? [];
-  const hookCommand = templateHooks[0].command;
-
-  // Find an existing entry with the same matcher; if our command is already
-  // present, no-op. Otherwise append our command into that block, or insert a
-  // new block if the matcher isn't there yet.
-  const existingBlock = existing.hooks.PostToolUse.find(
-    (b) => b.matcher === matcher,
-  );
-  if (existingBlock) {
-    existingBlock.hooks ??= [];
-    const already = existingBlock.hooks.some((h) => h.command === hookCommand);
-    if (!already) {
-      existingBlock.hooks.push({ type: 'command', command: hookCommand });
-    }
-  } else {
-    existing.hooks.PostToolUse.push(block);
-  }
-
-  await fs.writeFile(target, JSON.stringify(existing, null, 2) + '\n', 'utf8');
-  (isNew ? result.created : result.merged).push(target);
+  const target = path.join(viperDir(root), '.gitignore');
+  await writeFile(target, DOCS_VIPER_GITIGNORE, result, force);
+  await writeState(root, {});
+  result.created.push(path.join(viperDir(root), '.viper-state.json'));
 }
 
 async function appendRootGitignore(
@@ -241,38 +123,133 @@ async function appendRootGitignore(
   result.merged.push(target);
 }
 
-async function installViperState(
+async function writeViperRc(
   root: string,
+  targets: AgentToolId[],
+  artifacts: ViperRcArtifact[],
+  compatPaths: string[] | undefined,
   result: InstallResult,
-  force: boolean,
 ): Promise<void> {
-  const target = path.join(viperDir(root), '.gitignore');
-  await writeFile(target, DOCS_VIPER_GITIGNORE, result, force);
-  await writeState(root, {});
-  result.created.push(path.join(viperDir(root), '.viper-state.json'));
+  const manifest = ViperRcSchema.parse({
+    schema: 1,
+    targets,
+    installedAt: new Date().toISOString(),
+    compatPaths: compatPaths?.length ? compatPaths : undefined,
+    artifacts,
+  });
+  const target = path.join(root, VIPERRC_FILENAME);
+  const exists = await pathExists(target);
+  await fs.writeFile(target, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  if (exists) {
+    result.merged.push(target);
+  } else {
+    result.created.push(target);
+  }
 }
 
-export async function installViper(
-  opts: InstallOptions,
-): Promise<InstallResult> {
+async function installClaudeOnly(opts: InstallOptions): Promise<InstallResult> {
   const result: InstallResult = {
     created: [],
     merged: [],
     skipped: [],
     warnings: [],
   };
-  const skills = opts.skills ?? SKILL_IDS;
-  const agents = opts.agents ?? AGENT_IDS;
-
   const force = opts.force ?? false;
-  await installSkills(opts.root, skills, result, force);
-  await installAgents(opts.root, agents, result, force);
-  await mergeMcp(opts.root, force, result);
-  if (opts.withHooks) {
-    await mergeHooks(opts.root, opts.strictHooks ?? false, result);
-  }
+
+  const bundle = await loadViperBundle({
+    skills: opts.skills,
+    agents: opts.agents,
+    includeHooks: opts.withHooks ?? false,
+  });
+  const writes = claudeCodeTransformer(bundle, {
+    root: opts.root,
+    target: 'claude-code',
+    force,
+    withHooks: opts.withHooks,
+    strictHooks: opts.strictHooks,
+    skillIds: opts.skills,
+    agentIds: opts.agents,
+  });
+  mergeApplyResult(result, await applyTargetWrites(opts.root, writes, force));
+
   await installViperState(opts.root, result, force);
   await appendRootGitignore(opts.root, result);
 
   return result;
+}
+
+async function installWithTargets(
+  opts: InstallOptions & { targets: AgentToolId[] },
+): Promise<InstallResult> {
+  const { targets } = opts;
+  assertTransformersAvailable(targets);
+
+  const result: InstallResult = {
+    created: [],
+    merged: [],
+    skipped: [],
+    warnings: [],
+  };
+  const force = opts.force ?? false;
+  const manifestArtifacts: ViperRcArtifact[] = [];
+  let compatPaths: string[] | undefined;
+
+  const bundle = await loadViperBundle({
+    skills: opts.skills,
+    agents: opts.agents,
+    includeHooks: opts.withHooks ?? false,
+  });
+
+  const compatSkillEmit = shouldEmitAgentsCompatSkills(targets);
+
+  if (compatSkillEmit) {
+    const compatWrites = agentsCompatSkillWrites(bundle, opts.skills);
+    const applied = await applyTargetWrites(opts.root, compatWrites, force);
+    mergeApplyResult(result, applied);
+    compatPaths = relativeTouchedPaths(opts.root, applied);
+    manifestArtifacts.push(
+      ...manifestArtifactsFromWrites(opts.root, compatWrites, applied),
+    );
+  }
+
+  for (const target of targets) {
+    const transformer = getTransformerForTarget(target);
+    const writes = transformer(bundle, {
+      root: opts.root,
+      target,
+      force,
+      withHooks: opts.withHooks,
+      strictHooks: opts.strictHooks,
+      skillIds: opts.skills,
+      agentIds: opts.agents,
+      skipSkillEmit: compatSkillEmit && target === 'cursor',
+    });
+    const applied = await applyTargetWrites(opts.root, writes, force);
+    mergeApplyResult(result, applied);
+    manifestArtifacts.push(
+      ...manifestArtifactsFromWrites(opts.root, writes, applied),
+    );
+  }
+
+  await installViperState(opts.root, result, force);
+  await appendRootGitignore(opts.root, result);
+  await writeViperRc(
+    opts.root,
+    targets,
+    dedupeManifestArtifacts(manifestArtifacts),
+    compatPaths,
+    result,
+  );
+
+  return result;
+}
+
+export async function installViper(
+  opts: InstallOptions,
+): Promise<InstallResult> {
+  const targets = opts.targets;
+  if (targets && targets.length > 0) {
+    return installWithTargets({ ...opts, targets });
+  }
+  return installClaudeOnly(opts);
 }

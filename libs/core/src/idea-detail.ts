@@ -69,11 +69,24 @@ async function readPhase(
     errorCount: parsed.errors.length,
     warningCount: parsed.warnings.length,
   };
-  if (phase === 'plan' && parsed.tasks) {
+  if ((phase === 'plan' || phase === 'execution') && parsed.tasks) {
     detail.taskTotal = parsed.tasks.length;
     detail.taskDone = parsed.tasks.filter((t) => t.done).length;
   }
   return detail;
+}
+
+/** Phase whose task checklist drives the status progress bar, if any. */
+export function taskProgressPhase(detail: IdeaDetail): Phase | undefined {
+  const execution = detail.phases.execution;
+  if (execution.exists && execution.taskTotal && execution.taskTotal > 0) {
+    return 'execution';
+  }
+  const plan = detail.phases.plan;
+  if (plan.exists && plan.taskTotal && plan.taskTotal > 0) {
+    return 'plan';
+  }
+  return undefined;
 }
 
 export async function getIdeaDetail(

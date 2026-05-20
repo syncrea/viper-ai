@@ -1,6 +1,7 @@
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { VIPERRC_FILENAME } from '@viper-ai/harness';
 import { installViper } from './install';
 import { uninstallViper } from './uninstall';
 
@@ -94,5 +95,28 @@ describe('uninstallViper', () => {
     await installViper({ root });
     await uninstallViper({ root, keepDocs: false });
     expect(await exists(path.join(root, '.viper'))).toBe(false);
+  });
+
+  it('uninstalls from .viperrc.json manifest when present', async () => {
+    const root = await mkTmp();
+    await installViper({ root, targets: ['claude-code'], withHooks: true });
+    expect(await exists(path.join(root, VIPERRC_FILENAME))).toBe(true);
+    await uninstallViper({ root });
+
+    expect(await exists(path.join(root, '.claude/skills/viper'))).toBe(false);
+    expect(await exists(path.join(root, VIPERRC_FILENAME))).toBe(false);
+    const gi = await fs.readFile(path.join(root, '.gitignore'), 'utf8');
+    expect(gi).not.toContain('.viper/**/.viper-runtime/');
+    expect(await exists(path.join(root, '.viper'))).toBe(true);
+  });
+
+  it('legacy uninstall sweeps all skill ids when manifest is absent', async () => {
+    const root = await mkTmp();
+    await installViper({ root });
+    expect(await exists(path.join(root, VIPERRC_FILENAME))).toBe(false);
+    await uninstallViper({ root });
+    expect(await exists(path.join(root, '.claude/skills/viper-1-vision'))).toBe(
+      false,
+    );
   });
 });

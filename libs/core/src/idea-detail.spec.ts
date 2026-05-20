@@ -1,7 +1,7 @@
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { findIdea, getIdeaDetail } from './idea-detail';
+import { findIdea, getIdeaDetail, taskProgressPhase } from './idea-detail';
 import { appendEvent } from './events';
 
 const FM = (phase: string, idea: string, status = 'draft') => `---
@@ -125,5 +125,38 @@ describe('getIdeaDetail', () => {
   it('throws when idea not found', async () => {
     const root = await setup();
     await expect(getIdeaDetail(root, '999-nope')).rejects.toThrow();
+  });
+
+  it('reads task progress from execution status when present', async () => {
+    const root = await setup();
+    const dir = path.join(root, '.viper/001-add-streaming');
+    const execBody = `
+## Status
+- [x] **T1.1.1**: done one — agent:1
+- [x] **T1.1.2**: done two — agent:1
+- [~] **T1.2.1**: in flight — agent:1
+- [ ] **T1.2.2**: pending — agent:1
+## Change Log
+_No tasks completed yet._
+## Plan Deviations
+_None._
+## Notes
+_None._
+`;
+    await fs.writeFile(
+      path.join(dir, 'execution.md'),
+      FM('execution', '001-add-streaming', 'in-progress') + execBody,
+    );
+    const detail = await getIdeaDetail(root, '001-add-streaming');
+    expect(detail.phases.plan.taskDone).toBe(2);
+    expect(detail.phases.execution.taskTotal).toBe(4);
+    expect(detail.phases.execution.taskDone).toBe(2);
+    expect(taskProgressPhase(detail)).toBe('execution');
+  });
+
+  it('prefers plan for progress when execution has no status tasks', async () => {
+    const root = await setup();
+    const detail = await getIdeaDetail(root, '001-add-streaming');
+    expect(taskProgressPhase(detail)).toBe('plan');
   });
 });

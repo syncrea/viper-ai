@@ -12,6 +12,7 @@ export * from './phase-upstream';
 export * from './get-phase';
 export * from './idea-detail';
 export * from './install';
+export * from './targets';
 export * from './migrate-all';
 export * from './mutate-frontmatter';
 export * from './search-tasks';
