@@ -1,0 +1,68 @@
+# @viper-ai/harness
+
+VIPER Harness Format (VHF) schemas and per–agent-tool transformers. Maps the canonical template bundle from `@viper-ai/templates` to repo-local paths each coding agent reads.
+
+## v1 scope: four agent tools
+
+This release implements transformers for **four agent tools only**:
+
+| ID            | Product     |
+| ------------- | ----------- |
+| `claude-code` | Claude Code |
+| `cursor`      | Cursor      |
+| `opencode`    | OpenCode    |
+| `pi`          | Pi          |
+
+Nine additional tools (Copilot IDE/CLI, Antigravity, Codex, Junie, etc.) are documented in the investigation support matrix but **out of scope for v1**. Use `availableTransformers()` to see which targets ship in this package.
+
+## agentskills.io alignment
+
+Skills are the only VHF artifact kind that maps to an industry standard. VIPER aligns with the [Agent Skills specification](https://agentskills.io/specification):
+
+- One directory per skill with a `SKILL.md` file.
+- YAML frontmatter with required `name` and `description` fields validated by `SkillFrontmatterSchema` in `src/schema/skill.ts`.
+- Optional agentskills.io fields (`license`, `compatibility`, `metadata`, `allowed-tools`) pass through when present.
+
+All other VHF kinds — **subagent**, **hook**, **mcp**, **rule**, **instruction**, **command**, **plugin** — are VIPER-defined schemas in `src/schema/`. They extend the harness picture where no open standard exists yet. Transformers map VHF canonical shapes to each tool's native on-disk format.
+
+## Supported targets (v1)
+
+| Target        | Transformer             | Skills              | Subagents           | MCP                      | Hooks                         | Notes                                            |
+| ------------- | ----------------------- | ------------------- | ------------------- | ------------------------ | ----------------------------- | ------------------------------------------------ |
+| `claude-code` | `claudeCodeTransformer` | `.claude/skills/`   | `.claude/agents/`   | `.mcp.json` merge        | `.claude/settings.local.json` | Parity with legacy `install.ts`                  |
+| `cursor`      | `cursorTransformer`     | `.cursor/skills/`   | `.cursor/agents/`   | `.cursor/mcp.json` merge | `.cursor/hooks.json` v1       | Compat `.agents/skills/` when paired with Claude |
+| `opencode`    | `opencodeTransformer`   | `.opencode/skills/` | `.opencode/agents/` | `opencode.json` → `mcp`  | —                             | Hooks via OpenCode plugins                       |
+| `pi`          | `piTransformer`         | `.pi/skills/`       | **not installed**   | **not installed**        | **not installed**             | Partial emit; see below                          |
+
+## Pi (`piTransformer`) — partial support
+
+Pi reads project skills from `.pi/skills/<id>/SKILL.md` and repo-wide guidance from `AGENTS.md` (and optionally `SYSTEM.md`). VIPER v1 installs **skills only** for Pi:
+
+- **Installed:** all six phase skills plus the master `viper` skill under `.pi/skills/`.
+- **AGENTS.md:** a marked VIPER block is merged into repo-root `AGENTS.md` (append or replace between `<!-- viper:harness:start/end -->` markers) so Pi agents discover the workflow without duplicating skill bodies.
+- **Not installed (gaps):**
+  - **Subagents** (`viper-ideator`, `viper-investigator`, `viper-executor`) — Pi has no first-class subagent files in the repo; delegation profiles require a [Pi extension](https://github.com/earendil-works/pi) or another agent tool (Claude Code, Cursor, OpenCode).
+  - **MCP** — the VIPER MCP server entry is not written for Pi; configure MCP via a Pi extension or use Claude/Cursor/OpenCode targets for `viper_record_event` / `viper_merge_execution` during Execute.
+  - **Hooks** — validate-on-edit and other hook artifacts are extension-only on Pi.
+
+For full VIPER Execute (JSONL events + merge), use a target that ships MCP and subagents, or wire Pi extensions manually.
+
+## API
+
+- `loadViperBundle()` — load skills, subagents, MCP, and optional hooks from templates.
+- `getTransformerForTarget(target)` — resolve transformer; throws if the target is not registered.
+- `availableTransformers()` — list target IDs with a registered transformer in this release.
+- `applyTargetWrites(root, writes, force)` — apply `TargetWrite[]` with merge policies (`mcp-viper`, `claude-post-tool-use`, `agents-md-viper`).
+- `shouldEmitAgentsCompatSkills(targets)` — when both `claude-code` and `cursor` are selected, emit `.agents/skills/` once.
+
+## Building, packaging, and tests
+
+```bash
+npx nx build @viper-ai/harness
+npx nx test @viper-ai/harness
+npm run package:harness          # assembles dist/publish-harness/
+```
+
+The `package:harness` script (or `npx nx run @viper-ai/harness:package`) builds the library and writes a npm-publishable tree at `dist/publish-harness/`. The synthesized package exports schemas, all four transformers, and types usable without the CLI.
+
+Conformance specs under `src/transformers/*.conformance.spec.ts` compare transformer output to checked-in golden trees in `src/transformers/__golden__/`.

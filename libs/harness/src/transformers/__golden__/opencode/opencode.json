@@ -1,0 +1,11 @@
+{
+  "mcp": {
+    "viper": {
+      "type": "local",
+      "command": [
+        "viper-mcp"
+      ],
+      "enabled": true
+    }
+  }
+}

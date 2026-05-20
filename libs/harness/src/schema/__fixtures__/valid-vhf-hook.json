@@ -1,0 +1,6 @@
+{
+  "event": "postToolUse",
+  "type": "command",
+  "matcher": "Write|Edit",
+  "command": "echo ok"
+}
