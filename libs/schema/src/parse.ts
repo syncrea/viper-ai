@@ -182,6 +182,13 @@ export function parsePhaseDoc(
       tasks = taskParse.tasks;
       errors.push(...validateTaskDag(tasks, path));
     }
+  } else if (phase === 'execution') {
+    const status = sections['Status'];
+    if (status) {
+      const taskParse = parseTasks(status.body, path, status.startLine);
+      errors.push(...taskParse.errors);
+      tasks = taskParse.tasks;
+    }
   }
 
   return { raw: content, frontmatter, sections, tasks, errors, warnings };

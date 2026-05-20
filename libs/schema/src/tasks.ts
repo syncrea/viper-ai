@@ -12,7 +12,7 @@ export interface ParsedTask {
 }
 
 const TASK_LINE_RE =
-  /^- \[(?<done>[ x])\] \*\*(?<id>T\d+(?:\.\d+)+)\*\*: (?<title>[^—]+?)(?:\s+—\s+(?<meta>.*))?$/;
+  /^- \[(?<done>[ x~])\] \*\*(?<id>T\d+(?:\.\d+)+)\*\*: (?<title>[^—]+?)(?:\s+—\s+(?<meta>.*))?$/;
 
 const META_TOKEN_RE = /^(?<key>[a-z]+):(?<value>.+)$/;
 

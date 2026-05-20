@@ -16,6 +16,11 @@ describe('parseTasks', () => {
     expect(result.tasks[0].done).toBe(true);
   });
 
+  it('parses in-progress state from execution status', () => {
+    const result = parseTasks('- [~] **T1.1.1**: working', 'execution.md');
+    expect(result.tasks[0].done).toBe(false);
+  });
+
   it('ignores non-task lines', () => {
     const result = parseTasks(
       'preamble\n\n- [ ] **T1.1.1**: hi\n\nmore text\n',
