@@ -71,6 +71,25 @@ describe('installViper --targets', () => {
     ).toBe(true);
   });
 
+  it('omits .agents/skills when pi or opencode are in the target set', async () => {
+    const root = await mkTmp();
+    await installViper({
+      root,
+      targets: ['claude-code', 'cursor', 'opencode', 'pi'],
+    });
+    expect(await exists(path.join(root, '.agents/skills'))).toBe(false);
+    expect(await exists(path.join(root, '.claude/skills/viper/SKILL.md'))).toBe(
+      true,
+    );
+    expect(await exists(path.join(root, '.cursor/skills/viper/SKILL.md'))).toBe(
+      true,
+    );
+    expect(await exists(path.join(root, '.opencode/skills/viper/SKILL.md'))).toBe(
+      true,
+    );
+    expect(await exists(path.join(root, '.pi/skills/viper/SKILL.md'))).toBe(true);
+  });
+
   it('writes .agents/skills compat tree when compat writes run before claude', async () => {
     const root = await mkTmp();
     const bundle = await loadViperBundle({});

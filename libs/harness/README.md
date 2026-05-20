@@ -55,6 +55,18 @@ For full VIPER Execute (JSONL events + merge), use a target that ships MCP and s
 - `applyTargetWrites(root, writes, force)` — apply `TargetWrite[]` with merge policies (`mcp-viper`, `claude-post-tool-use`, `agents-md-viper`).
 - `shouldEmitAgentsCompatSkills(targets)` — when both `claude-code` and `cursor` are selected, emit `.agents/skills/` once.
 
+## Multi-target overlap
+
+Agent tools do not use isolated namespaces. A multi-target `viper init` must avoid writing the same skill ID to every path each tool can read.
+
+| Situation | Behavior |
+| --------- | -------- |
+| `claude-code` + `cursor` only | Skills once under `.agents/skills/`; Cursor skips `.cursor/skills/`; Claude still gets `.claude/skills/` (Claude’s native tree). |
+| `pi` or `opencode` also selected | **No** `.agents/skills/` compat layer — Pi and OpenCode already index that tree and would report skill collisions. Each tool gets its own skill directory. |
+| Claude in a git subfolder | Claude walks up to the repo root and loads **every** `.claude/skills/` on the path. Installing into `tmp/` while the parent repo already has VIPER skills can look like “duplicates” in the UI. |
+| OpenCode slash commands | OpenCode loads skills via the **skill tool** (and `/skills` in the TUI). `/viper` style commands need separate `.opencode/commands/<name>.md` files — not generated in v1. |
+| Pi startup “skill conflicts” | Harmless when `.agents/skills/` was present; compat is now omitted whenever Pi is a target. The “No models available” line is unrelated to VIPER (Pi provider login). |
+
 ## Building, packaging, and tests
 
 ```bash

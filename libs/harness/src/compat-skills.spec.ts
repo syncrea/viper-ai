@@ -11,6 +11,31 @@ describe('agents compat skills', () => {
     expect(shouldEmitAgentsCompatSkills(['cursor'])).toBe(false);
   });
 
+  it('does not emit compat when pi or opencode are also selected', () => {
+    expect(
+      shouldEmitAgentsCompatSkills([
+        'claude-code',
+        'cursor',
+        'pi',
+      ]),
+    ).toBe(false);
+    expect(
+      shouldEmitAgentsCompatSkills([
+        'claude-code',
+        'cursor',
+        'opencode',
+      ]),
+    ).toBe(false);
+    expect(
+      shouldEmitAgentsCompatSkills([
+        'claude-code',
+        'cursor',
+        'opencode',
+        'pi',
+      ]),
+    ).toBe(false);
+  });
+
   it('agentsCompatSkillWrites emits .agents/skills paths', async () => {
     const bundle = await loadViperBundle({});
     const writes = agentsCompatSkillWrites(bundle);
