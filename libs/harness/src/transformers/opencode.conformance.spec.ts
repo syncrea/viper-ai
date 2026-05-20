@@ -1,9 +1,9 @@
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { AGENT_IDS, SKILL_IDS } from '@viper-ai/templates';
+import { AGENT_IDS, SKILL_IDS } from '../test-helpers/manifest-ids';
 import { applyTargetWrites } from '../apply-writes';
-import { loadViperBundle } from '../load-bundle';
+import { loadViperBundleForTests as loadViperBundle } from '../test-helpers/load-bundle-for-tests';
 import { opencodeTransformer, vhfMcpToOpencodeFragment } from './opencode';
 
 const GOLDEN_ROOT = path.join(__dirname, '__golden__', 'opencode');

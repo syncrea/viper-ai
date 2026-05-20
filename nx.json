@@ -105,7 +105,7 @@
         "currentVersionResolver": "disk"
       },
       "preVersionCommand": "npx nx run-many -t build",
-      "postVersionCommand": "node tools/sync-root-version.mjs && npx nx run-many -t package --projects=@viper-ai/viper-cli,@viper-ai/viper-mcp && npx nx run @viper-ai/templates:copy-template-files"
+      "postVersionCommand": "node tools/sync-root-version.mjs && npm run package"
     },
     "changelog": {
       "workspaceChangelog": {

@@ -1,6 +1,6 @@
 # @viper-ai/harness
 
-VIPER Harness Format (VHF) schemas and per–agent-tool transformers. Maps the canonical template bundle from `@viper-ai/templates` to repo-local paths each coding agent reads.
+VIPER Harness Format (VHF) — schemas, validators, and per–agent-tool transformers. Maps **your** `HarnessArtifact[]` (content + metadata) to repo-local paths each coding agent reads. VIPER’s bundled skills/agents/MCP live in `@viper-ai/templates`; the CLI loads them and passes artifacts into this library.
 
 ## v1 scope: four agent tools
 
@@ -49,7 +49,6 @@ For full VIPER Execute (JSONL events + merge), use a target that ships MCP and s
 
 ## API
 
-- `loadViperBundle()` — load skills, subagents, MCP, and optional hooks from templates.
 - `getTransformerForTarget(target)` — resolve transformer; throws if the target is not registered.
 - `availableTransformers()` — list target IDs with a registered transformer in this release.
 - `applyTargetWrites(root, writes, force)` — apply `TargetWrite[]` with merge policies (`mcp-viper`, `claude-post-tool-use`, `agents-md-viper`).
@@ -67,14 +66,45 @@ Agent tools do not use isolated namespaces. A multi-target `viper init` must avo
 | OpenCode slash commands          | OpenCode loads skills via the **skill tool** (and `/skills` in the TUI). `/viper` style commands need separate `.opencode/commands/<name>.md` files — not generated in v1.                      |
 | Pi startup “skill conflicts”     | Harmless when `.agents/skills/` was present; compat is now omitted whenever Pi is a target. The “No models available” line is unrelated to VIPER (Pi provider login).                           |
 
-## Building, packaging, and tests
+## Install (npm consumers)
 
 ```bash
-npx nx build @viper-ai/harness
-npx nx test @viper-ai/harness
-npx nx run @viper-ai/templates:copy-template-files   # before publish
+npm install @viper-ai/harness
 ```
 
-Publish with `npx nx release publish` (project `@viper-ai/harness`). Runtime dependency: `@viper-ai/templates` (install `copy-template-files` output in `libs/templates/dist/files` via the templates package).
+Only **`@viper-ai/harness`** is required for VHF schemas and transformers. For the maintained VIPER skill/agent/MCP tree, also install **`@viper-ai/templates`** (used by the `viper` CLI, not a dependency of harness).
+
+```typescript
+import {
+  getTransformerForTarget,
+  applyTargetWrites,
+  type HarnessArtifact,
+} from '@viper-ai/harness';
+
+// Your artifacts, or load VIPER defaults from @viper-ai/templates:
+// import { loadViperBundle } from '@viper-ai/templates';
+
+const artifacts: HarnessArtifact[] = [/* ... */];
+const writes = getTransformerForTarget('cursor')(artifacts, {
+  root: process.cwd(),
+  target: 'cursor',
+  force: false,
+});
+await applyTargetWrites(process.cwd(), writes, false);
+```
+
+## Building, packaging, and tests (monorepo)
+
+```bash
+npm run package:libs    # build harness + copy templates into dist/files
+npx nx test @viper-ai/harness
+```
+
+**Publish folder:** `libs/harness/` — tarball is `dist/`, `README.md`, and `package.json` only (no template markdown). **`@viper-ai/templates`** is a separate package; it depends on harness for `HarnessArtifact` types and exports `loadViperBundle()` for VIPER defaults.
+
+```bash
+npm run link:libs       # npm link templates, then harness (local adoption)
+npm run release:publish # nx release publish — templates first, then harness
+```
 
 Conformance specs under `src/transformers/*.conformance.spec.ts` compare transformer output to checked-in golden trees in `src/transformers/__golden__/`.

@@ -1,7 +1,6 @@
 export * from './types';
 export * from './transform';
 export * from './schema';
-export * from './load-bundle';
 export * from './apply-writes';
 export * from './viperrc';
 export * from './compat-skills';

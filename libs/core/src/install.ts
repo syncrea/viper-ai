@@ -3,7 +3,6 @@ import {
   applyTargetWrites,
   claudeCodeTransformer,
   getTransformerForTarget,
-  loadViperBundle,
   shouldEmitAgentsCompatSkills,
   VIPERRC_FILENAME,
   ViperRcSchema,
@@ -12,6 +11,7 @@ import {
   type ViperRcArtifact,
 } from '@viper-ai/harness';
 import type { AgentId, SkillId } from '@viper-ai/templates';
+import { loadViperBundle } from '@viper-ai/templates';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import {

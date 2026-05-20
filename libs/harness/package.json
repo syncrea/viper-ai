@@ -15,6 +15,9 @@
     "directory": "libs/harness"
   },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -30,6 +33,7 @@
   "nx": {
     "targets": {
       "nx-release-publish": {
+        "dependsOn": ["build"],
         "options": {
           "packageRoot": "libs/harness"
         }
@@ -37,7 +41,6 @@
     }
   },
   "dependencies": {
-    "@viper-ai/templates": "*",
     "tslib": "^2.3.0",
     "yaml": "^2.9.0",
     "zod": "^4.4.3"

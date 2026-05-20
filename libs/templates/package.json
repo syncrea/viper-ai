@@ -13,6 +13,9 @@
     "directory": "libs/templates"
   },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -54,6 +57,7 @@
     }
   },
   "dependencies": {
+    "@viper-ai/harness": "*",
     "tslib": "^2.3.0"
   }
 }

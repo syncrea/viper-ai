@@ -14,7 +14,7 @@ purpose:
 npm:
   package: '@viper-ai/harness'
   install: 'npm install @viper-ai/harness'
-  note: 'Published from this monorepo via `npm run package:harness`. The package embeds `@viper-ai/templates` so `loadViperBundle()` works out of the box.'
+  note: 'Published from `libs/harness/` via `npm run package:libs`. Template content is `@viper-ai/templates` (separate package); the CLI wires templates into harness transformers.'
 artifactKinds:
   - kind: skill
     standard: agentskills.io
@@ -66,8 +66,8 @@ targets:
     transformer: piTransformer
     note: 'Skills + `AGENTS.md` merge only; subagents and MCP documented as gaps.'
 api:
-  - name: loadViperBundle()
-    desc: 'Load the maintained VIPER template set as `HarnessArtifact[]` from `@viper-ai/templates`.'
+  - name: loadViperBundle() on @viper-ai/templates
+    desc: 'VIPER app helper — loads the maintained template tree as `HarnessArtifact[]` (not exported from harness).'
   - name: getTransformerForTarget(id)
     desc: 'Resolve the transformer for `claude-code` | `cursor` | `opencode` | `pi`.'
   - name: availableTransformers()
@@ -95,8 +95,8 @@ examples:
       console.log(result.data?.frontmatter.name, '— OK');
   - title: 'Transform the VIPER bundle for Cursor'
     code: |
+      import { loadViperBundle } from '@viper-ai/templates';
       import {
-        loadViperBundle,
         getTransformerForTarget,
         applyTargetWrites,
       } from '@viper-ai/harness';

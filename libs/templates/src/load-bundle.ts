@@ -1,12 +1,12 @@
+import type { HarnessArtifact } from '@viper-ai/harness';
+import { readTemplate } from './loader';
 import {
   AGENT_IDS,
   SKILL_IDS,
   TEMPLATES,
-  readTemplate,
   type AgentId,
   type SkillId,
-} from '@viper-ai/templates';
-import type { HarnessArtifact } from './types';
+} from './manifest';
 
 export interface LoadViperBundleOptions {
   /** Subset of skill IDs (default: all manifest skills). */
@@ -20,8 +20,9 @@ export interface LoadViperBundleOptions {
 }
 
 /**
- * Load VIPER harness artifacts from the templates manifest (`@viper-ai/templates`).
- * Paths use the planned VHF layout under `artifacts/` for transformer input.
+ * Load the bundled VIPER template tree into VHF-shaped artifacts for harness
+ * transformers. Template content is app-specific; `@viper-ai/harness` only
+ * defines schemas and per-tool mapping.
  */
 export async function loadViperBundle(
   opts: LoadViperBundleOptions = {},

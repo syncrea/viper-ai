@@ -1,5 +1,5 @@
-import { AGENT_IDS, SKILL_IDS } from '@viper-ai/templates';
 import { loadViperBundle } from './load-bundle';
+import { AGENT_IDS, SKILL_IDS } from './manifest';
 
 describe('loadViperBundle', () => {
   it('loads all manifest skills and agents by default', async () => {

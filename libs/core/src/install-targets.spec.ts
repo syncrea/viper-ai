@@ -5,11 +5,10 @@ import {
   agentsCompatSkillWrites,
   applyTargetWrites,
   claudeCodeTransformer,
-  loadViperBundle,
   VIPERRC_FILENAME,
   ViperRcSchema,
 } from '@viper-ai/harness';
-import { SKILL_IDS } from '@viper-ai/templates';
+import { loadViperBundle, SKILL_IDS } from '@viper-ai/templates';
 import { installViper } from './install';
 
 async function mkTmp(): Promise<string> {

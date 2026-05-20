@@ -1,7 +1,7 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import { AGENT_IDS, SKILL_IDS } from '@viper-ai/templates';
-import { loadViperBundle } from '../load-bundle';
+import { AGENT_IDS, SKILL_IDS } from '../test-helpers/manifest-ids';
+import { loadViperBundleForTests as loadViperBundle } from '../test-helpers/load-bundle-for-tests';
 import { cursorTransformer } from './cursor';
 
 const GOLDEN_ROOT = path.join(__dirname, '__golden__', 'cursor');

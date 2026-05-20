@@ -1,8 +1,5 @@
-import {
-  agentsCompatSkillWrites,
-  loadViperBundle,
-  shouldEmitAgentsCompatSkills,
-} from './index';
+import { loadViperBundleForTests as loadViperBundle } from './test-helpers/load-bundle-for-tests';
+import { agentsCompatSkillWrites, shouldEmitAgentsCompatSkills } from './index';
 
 describe('agents compat skills', () => {
   it('shouldEmitAgentsCompatSkills when claude-code and cursor are selected', () => {

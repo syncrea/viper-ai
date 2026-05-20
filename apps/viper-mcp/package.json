@@ -82,7 +82,10 @@
           "^build"
         ],
         "outputs": [
-          "{workspaceRoot}/apps/viper-mcp/dist/main.js"
+          "{workspaceRoot}/apps/viper-mcp/dist/main.js",
+          "{workspaceRoot}/apps/viper-mcp/dist/package.json",
+          "{workspaceRoot}/apps/viper-mcp/dist/templates",
+          "{workspaceRoot}/apps/viper-mcp/dist/README.md"
         ],
         "options": {
           "command": "node tools/package-app.mjs mcp",

@@ -33,7 +33,9 @@ node main.js --help
 Matches what ships to npm (`@viper-ai/cli`, `@viper-ai/mcp`).
 
 ```bash
-npm run package          # both apps
+npm run package          # libs (harness + templates) then CLI + MCP app dists
+npm run package:apps     # apps only → apps/viper-cli/dist, apps/viper-mcp/dist
+npm run package:libs     # harness + templates only
 npm run package:cli      # CLI only
 npm run package:mcp      # MCP only
 
@@ -51,14 +53,23 @@ npx nx test @viper-ai/viper-mcp --testPathPattern=integration
 
 Spawns the packaged `main.js`, runs MCP `initialize` + `tools/list`.
 
-### Harness library
+### Harness + templates (VHF libraries)
+
+Publish roots are the **library project folders**, not `apps/*/dist`:
+
+| Package | Publish folder | What gets shipped |
+|---------|----------------|-------------------|
+| `@viper-ai/harness` | `libs/harness/` | `dist/` + `README.md` (VHF only — no template markdown) |
+| `@viper-ai/templates` | `libs/templates/` | `dist/` + `dist/files/`; depends on harness; exports `loadViperBundle()` |
 
 ```bash
-npx nx build @viper-ai/harness
-npx nx run @viper-ai/templates:copy-template-files   # before publish
+npm run package:libs     # build + copy template markdown into libs/templates/dist/files
+npm run link:libs        # npm link both for local adoption in another repo
 ```
 
-Publish: `npx nx release publish` (after `npm run release` or CI tag).
+Consumer install: `npm install @viper-ai/harness` for VHF; add `@viper-ai/templates` only if you want VIPER’s default skills/agents (CLI uses both).
+
+Publish to registry: `npm run release:publish` (after `npm run release` or CI tag).
 
 ## Release
 
